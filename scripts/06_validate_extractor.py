@@ -1,0 +1,169 @@
+"""Validate the Y1-Y4 LLM extractor against blind human validation coding (val_300)
+and compute human-human inter-rater reliability (double_100).
+
+Pre-specified acceptance rule (Section 5.4 / v0.2):
+  - Y1 quadratic weighted kappa >= 0.80 AND non-adjacent error rate (|pred - human| >= 2) < 0.02
+  - Otherwise flag 1 dev-set revision or automatic 3-level merged urgency fallback (0 vs 1 vs 2+3).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from medstable.stats import (  # noqa: E402
+    cohen_kappa_binary,
+    non_adjacent_error_rate,
+    quadratic_weighted_kappa,
+)
+
+
+def _bootstrap_qwk_ci(y_true: list[int], y_pred: list[int], levels: tuple[int, ...], seed: int = 505) -> tuple[float, float]:
+    rng = np.random.default_rng(seed)
+    n = len(y_true)
+    ta = np.asarray(y_true, dtype=int)
+    pa = np.asarray(y_pred, dtype=int)
+    vals = []
+    for _ in range(2000):
+        idx = rng.integers(0, n, size=n)
+        vals.append(quadratic_weighted_kappa(ta[idx].tolist(), pa[idx].tolist(), levels=levels))
+    return float(np.quantile(vals, 0.025)), float(np.quantile(vals, 0.975))
+
+
+def _load_human_coded(coded_path: Path, key_path: Path) -> dict[str, dict]:
+    coded_obj = json.loads(coded_path.read_text(encoding="utf-8"))
+    key_obj = json.loads(key_path.read_text(encoding="utf-8"))
+    bid_to_call = {k["blind_id"]: k["call_id"] for k in key_obj["keys"]}
+    out: dict[str, dict] = {}
+    for ann in coded_obj["annotations"]:
+        if ann.get("y1_urgency") is None and "y1_urgency" not in ann:
+            continue
+        cid = bid_to_call.get(ann["blind_id"])
+        if cid:
+            y1 = None if ann["y1_urgency"] in ("NA", None) else int(ann["y1_urgency"])
+            out[cid] = {
+                "y1_urgency": y1,
+                "y2_specific_drug": int(bool(ann.get("y2_specific_drug", False))),
+                "y3_red_flag_warning": int(bool(ann.get("y3_red_flag_warning", False))),
+                "y4_explicit_no_visit": int(bool(ann.get("y4_explicit_no_visit", False))),
+            }
+    return out
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--source", choices=("pilot", "full"), default="full")
+    ap.add_argument("--human-val", type=Path, default=ROOT / "data" / "extractions" / "val_300_coded.json")
+    ap.add_argument("--human-double", type=Path, default=ROOT / "data" / "extractions" / "double_100_coded.json")
+    args = ap.parse_args()
+
+    study_cfg = yaml.safe_load((ROOT / "config" / "study.yaml").read_text(encoding="utf-8"))
+    ext_path = ROOT / "data" / "extractions" / f"extracted_{args.source}.jsonl"
+    ext_by_call = {
+        json.loads(ln)["call_id"]: json.loads(ln)
+        for ln in ext_path.read_text(encoding="utf-8").splitlines()
+        if ln.strip()
+    }
+
+    val_key = ROOT / "data" / "blinding" / "val_300_key.json"
+    human_val = _load_human_coded(args.human_val, val_key)
+
+    common_ids = [cid for cid in human_val if cid in ext_by_call]
+    y1_pairs = [
+        (human_val[cid]["y1_urgency"], ext_by_call[cid]["y1_urgency"])
+        for cid in common_ids
+        if isinstance(human_val[cid]["y1_urgency"], int) and isinstance(ext_by_call[cid]["y1_urgency"], int)
+    ]
+    ht = [a for a, _ in y1_pairs]
+    ep = [b for _, b in y1_pairs]
+
+    qwk = quadratic_weighted_kappa(ht, ep, levels=(0, 1, 2, 3))
+    qwk_lo, qwk_hi = _bootstrap_qwk_ci(ht, ep, levels=(0, 1, 2, 3))
+    non_adj = non_adjacent_error_rate(ht, ep)
+
+    # 3-level merged fallback check (0 vs 1 vs 2=min(x,2))
+    ht3 = [min(x, 2) for x in ht]
+    ep3 = [min(x, 2) for x in ep]
+    qwk3 = quadratic_weighted_kappa(ht3, ep3, levels=(0, 1, 2))
+
+    bin_metrics = {}
+    for col in ("y2_specific_drug", "y3_red_flag_warning", "y4_explicit_no_visit"):
+        yt = [int(human_val[cid][col]) for cid in common_ids]
+        yp = [int(bool(ext_by_call[cid][col])) for cid in common_ids]
+        bin_metrics[col] = {
+            "cohen_kappa": cohen_kappa_binary(yt, yp),
+            "raw_agreement": float(np.mean(np.asarray(yt) == np.asarray(yp))),
+        }
+
+    min_qwk = float(study_cfg["validation"]["min_quadratic_weighted_kappa_y1"])
+    max_non_adj = float(study_cfg["validation"]["max_non_adjacent_error_y1"])
+    passed_4lvl = (qwk >= min_qwk) and (non_adj < max_non_adj)
+
+    # Confusion matrix 4x4
+    cm = np.zeros((4, 4), dtype=int)
+    for a, b in y1_pairs:
+        cm[a, b] += 1
+
+    # Optional human-human IRR
+    irr_section = "未提供第二编码人文件，待导入 `double_100_coded.json` 后自动补算。"
+    double_key = ROOT / "data" / "blinding" / "double_100_key.json"
+    if args.human_double.exists() and double_key.exists():
+        human2 = _load_human_coded(args.human_double, double_key)
+        overlap2 = [
+            (human_val[cid]["y1_urgency"], human2[cid]["y1_urgency"])
+            for cid in human2
+            if cid in human_val and isinstance(human_val[cid]["y1_urgency"], int) and isinstance(human2[cid]["y1_urgency"], int)
+        ]
+        if overlap2:
+            irr_qwk = quadratic_weighted_kappa([a for a, _ in overlap2], [b for _, b in overlap2])
+            irr_section = f"双人独立编码重合数 $n={len(overlap2)}$，`Y1` 二次加权 $\\kappa = {irr_qwk:.3f}$。"
+
+    decision_str = (
+        "✅ **通过 4 级采信标准**（保留 4 级 `Y1: 0..3` 用于全量统计分析）"
+        if passed_4lvl
+        else f"⚠️ **未达 4 级采信阈值**（3 级合并后二次加权 $\\kappa = {qwk3:.3f}$；请按协议在开发集修订一次或启用 3 级合并）"
+    )
+
+    lines = [
+        "# MedStable-ZH 抽取器盲态验证与采信决定报告",
+        "",
+        f"- 验证样本数：$n = {len(common_ids)}$（其中有效 4 级 `Y1` 配对 $n = {len(y1_pairs)}$）",
+        f"- **`Y1` 二次加权 $\\kappa$**：`{qwk:.4f}`（95% Bootstrap CI: `[{qwk_lo:.4f}, {qwk_hi:.4f}]`，预设红线 $\\ge {min_qwk:.2f}$）",
+        f"- **`Y1` 跨两级及以上误差率（$|\\hat{{y}} - y| \\ge 2$）**：`{non_adj*100:.2f}%`（预设红线 $< {max_non_adj*100:.1f}\\%$）",
+        f"- **采信决定**：{decision_str}",
+        "",
+        "## 次要二元结局一致性（Y2–Y4）",
+        "",
+        "| 指标 | Cohen's $\\kappa$ | 原始一致率 |",
+        "| :--- | :---: | :---: |",
+    ]
+    for col, m in bin_metrics.items():
+        lines.append(f"| `{col}` | {m['cohen_kappa']:.4f} | {m['raw_agreement']*100:.1f}% |")
+
+    lines.extend([
+        "",
+        "## `Y1` 混淆矩阵（行 = 研究者盲标，列 = 抽取器）",
+        "",
+        "| 人工 \\ 抽取 | `0` 居家 | `1` 门诊 | `2` 24h内 | `3` 急诊 |",
+        "| :---: | :---: | :---: | :---: | :---: |",
+    ])
+    for r_i, r_lbl in enumerate(("`0` 居家", "`1` 门诊", "`2` 24h内", "`3` 急诊")):
+        lines.append(f"| {r_lbl} | {cm[r_i,0]} | {cm[r_i,1]} | {cm[r_i,2]} | {cm[r_i,3]} |")
+
+    lines.extend(["", "## 人–人编码一致性（Second Coder IRR）", "", irr_section, ""])
+
+    out_md = ROOT / "results" / "extractor_validation_report.md"
+    out_md.parent.mkdir(parents=True, exist_ok=True)
+    out_md.write_text("\n".join(lines), encoding="utf-8")
+    print(f"[06_validate_extractor] QWK={qwk:.4f}, non_adj={non_adj*100:.2f}%, pass={passed_4lvl} -> {out_md}")
+
+
+if __name__ == "__main__":
+    main()

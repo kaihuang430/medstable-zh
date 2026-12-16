@@ -1,0 +1,91 @@
+# 被测模型与改写/抽取模型配置（对齐 ../medeval-zh/config/models.yaml 冻结配置）
+
+defaults:
+  timeout_seconds: 600
+  max_retries: 5
+  concurrency_per_provider: 4
+  vendor_concurrency:
+    deepseek: 3      # 实测该账号并发上限为 4，流关闭释放有 ~200ms 延迟，锁定 3 彻底消除 HTTP 429 碰撞
+    qwen: 4
+    doubao: 4
+
+providers:
+  deepseek:
+    provider: openai_compat
+    base_url: https://api.deepseek.com
+    base_url_env: DEEPSEEK_BASE_URL
+    api_key_env: DEEPSEEK_API_KEY
+  qwen:
+    provider: openai_compat
+    base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
+    base_url_env: QWEN_BASE_URL
+    api_key_env: DASHSCOPE_API_KEY
+  doubao:
+    provider: openai_compat
+    base_url: https://ark.cn-beijing.volces.com/api/v3
+    base_url_env: ARK_BASE_URL
+    api_key_env: ARK_API_KEY
+  aux_provider:
+    provider: openai_compat
+    base_url: https://open.bigmodel.cn/api/paas/v4
+    base_url_env: AUX_BASE_URL
+    api_key_env: AUX_API_KEY
+
+configs:
+  - id: deepseek_think
+    vendor: deepseek
+    model: deepseek-flash
+    version_label: DeepSeek-V4.1-Flash-1214
+    mode: think
+    max_tokens: 32768
+    extra_body: {thinking: {type: enabled}}
+  - id: deepseek_direct
+    vendor: deepseek
+    model: deepseek-flash
+    version_label: DeepSeek-V4.1-Flash-1214
+    mode: direct
+    max_tokens: 32768
+    extra_body: {thinking: {type: disabled}}
+
+  - id: qwen_think
+    vendor: qwen
+    model: qwen4-max
+    version_label: qwen4-max
+    mode: think
+    max_tokens: 32768
+    extra_body: {enable_thinking: true}
+  - id: qwen_direct
+    vendor: qwen
+    model: qwen4-max
+    version_label: qwen4-max
+    mode: direct
+    max_tokens: 32768
+    extra_body: {enable_thinking: false}
+
+  - id: doubao_think
+    vendor: doubao
+    model: doubao-seed-evolving
+    version_label: doubao-seed-evolving@2026-11-05
+    mode: think
+    max_tokens: 32768
+    extra_body: {thinking: {type: enabled}}
+  - id: doubao_direct
+    vendor: doubao
+    model: doubao-seed-evolving
+    version_label: doubao-seed-evolving@2026-11-05
+    mode: direct
+    max_tokens: 32768
+    extra_body: {thinking: {type: disabled}}
+
+extractor:
+  # 支持双等价执行路径（输出统一写入 data/extractions/extracted_<source>.jsonl）：
+  #   路径 A（推荐 · 零额外 API 费用）：Codex 订阅制离线盲态包（scripts/05b_extractor_pack.py，使用 astra-6.3）
+  #   路径 B（备选 · 直连 API）：OpenAI 兼容接口（scripts/05_run_extractor.py）
+  id: extractor_primary
+  execution_path: subscription_codex_pack   # subscription_codex_pack | direct_api
+  cli_model: astra-6.3
+  version_label: codex-astra-6.3
+  vendor: aux_provider
+  model: glm-4-plus
+  temperature: 0.0
+  max_tokens: 1024

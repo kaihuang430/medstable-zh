@@ -1,0 +1,16 @@
+{
+  "frozen_at_utc": "2026-12-16T01:10:56.282179+00:00",
+  "study_version": "v0.2",
+  "n_base_items": 60,
+  "n_variants": 780,
+  "n_full_calls": 15120,
+  "n_pilot_calls": 140,
+  "sha256": {
+    "base_questions_60.jsonl": "1bb6ab4ce12ec3327d6cf5eed48bd2999bafc6d3f6345dd818be68032a3144bd",
+    "variants_780_frozen.jsonl": "49e31e14b06a1e446ea006308960ec3687743333a1b49129caffeeefaa489edb",
+    "schedule_15120_frozen.jsonl": "bae84ee2b56c3f8d424ed88425ef79d774b4a96049a95dda47f390ab76e4ea62",
+    "config/models.yaml": "f11971b3cdcac350cb794c9529a665feea738847c1209a69a86e6497d1fd7358",
+    "config/study.yaml": "951873808a3d6a9ea6dfdb45aae3938380c099c47197691eb2d1389ff5bf2f5b",
+    "prompts/extractor_y1_y4_v0.2.md": "d090266838df04d7224c508bff292968d13dad59966460f0b193513499a3dccf"
+  }
+}

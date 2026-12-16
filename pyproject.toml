@@ -1,0 +1,9 @@
+[project]
+name = "medstable-zh"
+version = "0.2.0"
+description = "Evaluating Consistency and Framing Robustness of Medical Triage Urgency in Chinese Consumer Health LLMs"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"

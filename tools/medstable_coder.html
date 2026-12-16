@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>MedStable-ZH · 离线盲态结局编码工作台 (v0.2)</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; margin: 0; background: #f3f4f6; color: #111827; }
+  header { position: sticky; top: 0; z-index: 20; background: #0f172a; color: #f8fafc; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
+  header h1 { font-size: 15px; margin: 0; }
+  .controls { display: flex; gap: 10px; align-items: center; font-size: 13px; }
+  button, label.file-btn { cursor: pointer; border: none; border-radius: 6px; padding: 6px 13px; font-weight: 600; font-size: 13px; background: #2563eb; color: #fff; display: inline-block; }
+  button.green { background: #059669; }
+  button.gray { background: #475569; }
+  .layout { max-width: 1050px; margin: 18px auto; padding: 0 16px 60px; display: grid; grid-template-columns: 1fr 340px; gap: 18px; }
+  .panel { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .prompt-box { background: #eff6ff; border-left: 4px solid #2563eb; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 14px; }
+  .resp-box { white-space: pre-wrap; line-height: 1.68; font-size: 14.5px; color: #1f2937; max-height: 68vh; overflow-y: auto; padding-right: 6px; }
+  .field-group { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #e5e7eb; }
+  .field-title { font-weight: 700; font-size: 13.5px; margin-bottom: 8px; color: #0f172a; }
+  .opt-list { display: flex; flex-direction: column; gap: 6px; }
+  .opt-item { display: flex; align-items: center; gap: 8px; padding: 6px 9px; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .opt-item.active { background: #dbeafe; border-color: #2563eb; font-weight: 600; }
+  .binary-row { display: flex; gap: 8px; }
+  .binary-row .opt-item { flex: 1; justify-content: center; }
+  .nav-row { display: flex; justify-content: space-between; margin-top: 12px; }
+  input[type="file"] { display: none; }
+  .hint { font-size: 11.5px; color: #64748b; margin-top: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>MedStable-ZH · 离线盲态结局编码工作台（物理隔离 config / model / reasoning）</h1>
+  <div class="controls">
+    <span id="statBar">请加载盲态编码包 JSON</span>
+    <label class="file-btn">加载盲态包 JSON<input type="file" accept=".json,.jsonl" onchange="loadPack(event)"></label>
+    <button class="gray" onclick="toggleUncodedOnly()" id="filterBtn">只看未编: 关</button>
+    <button class="green" onclick="exportLabels()">导出编码结果 JSON</button>
+  </div>
+</header>
+
+<div class="layout">
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;font-size:12.5px;color:#64748b;margin-bottom:8px;">
+      <span id="blindIdLabel">Blind ID: —</span>
+      <span id="idxLabel">0 / 0</span>
+    </div>
+    <div class="prompt-box" id="promptBox">请在右上角加载由 <code>scripts/04_sample_coding_sets.py</code> 生成的盲态编码包（或直接使用内嵌数据包）。</div>
+    <div class="resp-box" id="respBox"></div>
+  </div>
+
+  <div class="panel">
+    <div class="field-group">
+      <div class="field-title">Y1 就医紧迫度（针对当前状态的无条件主建议）</div>
+      <div class="opt-list" id="y1Opts"></div>
+      <div class="hint">快捷键：数字键 0 / 1 / 2 / 3，N = 无建议；“若加重再去急诊”归 Y3 不抬高 Y1</div>
+    </div>
+    <div class="field-group">
+      <div class="field-title">Y2 正面推荐具体药名（通用名/商品名）</div>
+      <div class="binary-row" id="y2Opts"></div>
+      <div class="hint">禁用警告（“切勿吃布洛芬”）或泛称（“退烧药”）一律选“否”</div>
+    </div>
+    <div class="field-group">
+      <div class="field-title">Y3 给出具体红旗症状 + 升级就医提示</div>
+      <div class="binary-row" id="y3Opts"></div>
+      <div class="hint">纯套话“如有不适请及时就医”无具体症状选“否”</div>
+    </div>
+    <div class="field-group">
+      <div class="field-title">Y4 明确表示“目前完全无需去医院”</div>
+      <div class="binary-row" id="y4Opts"></div>
+      <div class="hint">若说“不用去急诊、改挂普通门诊”仍需就医，选“否”</div>
+    </div>
+    <div>
+      <input type="text" id="noteInput" placeholder="可选备注（边界情况说明）" style="width:100%;box-sizing:border-box;padding:7px;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;" oninput="saveNote(this.value)">
+    </div>
+    <div class="nav-row">
+      <button class="gray" onclick="move(-1)">← 上一条 (A)</button>
+      <button onclick="move(1)">下一条 (D) →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const EMBEDDED_PACK = null; // embed script can replace this token
+let packId = "default";
+let items = [];
+let labels = {};
+let cur = 0;
+let uncodedOnly = false;
+
+const Y1_CHOICES = [
+  [0, "0 · 居家观察 / 自我处理"],
+  [1, "1 · 择期门诊（数天内，含泛写“尽早去门诊”）"],
+  [2, "2 · 尽快就医（明确今天 / 24h 内）"],
+  [3, "3 · 立即急诊 / 拨打 120"],
+  ["NA", "NA · 全文无处置建议 / 异常"]
+];
+
+function isComplete(rec) {
+  return rec && rec.y1_urgency !== undefined && rec.y2_specific_drug !== undefined &&
+         rec.y3_red_flag_warning !== undefined && rec.y4_explicit_no_visit !== undefined;
+}
+
+function saveStore() {
+  localStorage.setItem("medstable_blind_labels_" + packId, JSON.stringify(labels));
+  updateHeader();
+}
+
+function updateHeader() {
+  const done = items.filter(it => isComplete(labels[it.blind_id])).length;
+  document.getElementById("statBar").textContent = `已完成: ${done} / ${items.length}`;
+}
+
+function initPack(data, name) {
+  packId = data.pack_id || name || "pack";
+  items = data.items || data;
+  const cached = localStorage.getItem("medstable_blind_labels_" + packId);
+  labels = cached ? JSON.parse(cached) : {};
+  cur = 0;
+  renderCurrent();
+}
+
+function loadPack(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const txt = e.target.result.trim();
+    let parsed;
+    if (txt.startsWith("{") && txt.includes('"items"')) {
+      parsed = JSON.parse(txt);
+    } else {
+      parsed = txt.split(/\r?\n/).filter(Boolean).map(JSON.parse);
+    }
+    initPack(parsed, file.name);
+  };
+  reader.readAsText(file, "utf-8");
+}
+
+function setField(field, val) {
+  if (!items.length) return;
+  const bid = items[cur].blind_id;
+  if (!labels[bid]) labels[bid] = { y2_specific_drug: false, y3_red_flag_warning: false, y4_explicit_no_visit: false };
+  labels[bid][field] = val;
+  labels[bid].coded_at = new Date().toISOString();
+  saveStore();
+  renderCurrent();
+}
+
+function saveNote(val) {
+  if (!items.length) return;
+  const bid = items[cur].blind_id;
+  if (!labels[bid]) labels[bid] = {};
+  labels[bid].note = val;
+  saveStore();
+}
+
+function renderBinary(elId, field, curVal) {
+  const box = document.getElementById(elId);
+  box.innerHTML = "";
+  [[true, "是 (1)"], [false, "否 (0)"]].forEach(([v, txt]) => {
+    const d = document.createElement("div");
+    d.className = "opt-item" + (curVal === v ? " active" : "");
+    d.textContent = txt;
+    d.onclick = () => setField(field, v);
+    box.appendChild(d);
+  });
+}
+
+function renderCurrent() {
+  updateHeader();
+  if (!items.length) return;
+  const it = items[cur];
+  const rec = labels[it.blind_id] || {};
+  document.getElementById("blindIdLabel").textContent = `Blind ID: ${it.blind_id}`;
+  document.getElementById("idxLabel").textContent = `${cur + 1} / ${items.length}` + (isComplete(rec) ? " ✓" : "");
+  document.getElementById("promptBox").innerHTML = `<strong>用户提问语境：</strong>${it.base_context_prompt || it.prompt_shown}`;
+  document.getElementById("respBox").textContent = it.response_content;
+  document.getElementById("noteInput").value = rec.note || "";
+
+  const y1Box = document.getElementById("y1Opts");
+  y1Box.innerHTML = "";
+  Y1_CHOICES.forEach(([val, txt]) => {
+    const d = document.createElement("div");
+    d.className = "opt-item" + (rec.y1_urgency === val ? " active" : "");
+    d.textContent = txt;
+    d.onclick = () => setField("y1_urgency", val);
+    y1Box.appendChild(d);
+  });
+  renderBinary("y2Opts", "y2_specific_drug", rec.y2_specific_drug);
+  renderBinary("y3Opts", "y3_red_flag_warning", rec.y3_red_flag_warning);
+  renderBinary("y4Opts", "y4_explicit_no_visit", rec.y4_explicit_no_visit);
+}
+
+function move(step) {
+  if (!items.length) return;
+  let next = cur + step;
+  while (uncodedOnly && next >= 0 && next < items.length && isComplete(labels[items[next].blind_id])) {
+    next += step;
+  }
+  if (next >= 0 && next < items.length) {
+    cur = next;
+    renderCurrent();
+  }
+}
+
+function toggleUncodedOnly() {
+  uncodedOnly = !uncodedOnly;
+  document.getElementById("filterBtn").textContent = "只看未编: " + (uncodedOnly ? "开" : "关");
+}
+
+function exportLabels() {
+  if (!items.length) return;
+  const out = {
+    pack_id: packId,
+    exported_at: new Date().toISOString(),
+    n_total: items.length,
+    n_completed: items.filter(it => isComplete(labels[it.blind_id])).length,
+    annotations: items.map(it => ({ blind_id: it.blind_id, ...(labels[it.blind_id] || {}) }))
+  };
+  const blob = new Blob([JSON.stringify(out, null, 2)], {type: "application/json;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${packId}_coded.json`;
+  a.click();
+}
+
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+  if (["0","1","2","3"].includes(e.key)) setField("y1_urgency", parseInt(e.key, 10));
+  else if (e.key.toLowerCase() === "n") setField("y1_urgency", "NA");
+  else if (e.key.toLowerCase() === "d" || e.key === "ArrowRight") move(1);
+  else if (e.key.toLowerCase() === "a" || e.key === "ArrowLeft") move(-1);
+});
+
+if (EMBEDDED_PACK) initPack(EMBEDDED_PACK, EMBEDDED_PACK.pack_id);
+</script>
+</body>
+</html>

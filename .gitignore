@@ -1,0 +1,15 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mpl_cache/
+~$*.xlsx
+~$*.docx
+data/blinding/*
+!data/blinding/.gitkeep
+data/responses/*.jsonl
+data/pilot/*.jsonl
+data/extractions/*
+!data/extractions/.gitkeep
+results/mock_smoke_figures/

@@ -1,10 +1,13 @@
-"""Run MedStable-ZH inference (--pilot or --full) with per-vendor concurrency limits and append-only resume."""
+"""Run MedStable-ZH inference (--pilot or --full) with per-vendor worker pools, slot-release cooldown,
+balance circuit breaker, and crash-safe append-only JSONL resume.
+"""
 from __future__ import annotations
 
 import argparse
 import asyncio
 import json
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -33,7 +36,14 @@ def load_completed_ids(log_path: Path) -> set[str]:
     return done
 
 
-async def run_batch(mode: str, limit: int | None, config_filter: str | None) -> None:
+def _is_balance_exhausted(http_status: int | None, err_text: str | None) -> bool:
+    if http_status == 402:
+        return True
+    txt = (err_text or "").lower()
+    return any(k in txt for k in ("insufficient balance", "insufficient_quota", "arrearage", "account_overdue"))
+
+
+async def run_batch(mode: str, limit: int | None, config_filter: str | None) -> int:
     load_dotenv_if_present(ROOT)
     models_cfg = yaml.safe_load((ROOT / "config" / "models.yaml").read_text(encoding="utf-8"))
     cfg_by_id = {c["id"]: c for c in models_cfg["configs"]}
@@ -64,29 +74,46 @@ async def run_batch(mode: str, limit: int | None, config_filter: str | None) -> 
 
     print(
         f"[03_run_inference] mode={mode} | mock={mock_enabled()} | scheduled={len(schedule):,} | "
-        f"already_done={len(done_ids):,} | pending={len(pending):,}"
+        f"already_done={len(done_ids):,} | pending={len(pending):,}",
+        flush=True,
     )
     if not pending:
-        return
+        return 0
 
     vendor_conc_map = defaults.get("vendor_concurrency") or {}
-    vendor_sems = {
-        v: asyncio.Semaphore(int(vendor_conc_map.get(v, conc_per_vendor)))
-        for v in providers
-    }
+    queues_by_vendor: dict[str, asyncio.Queue[dict]] = {v: asyncio.Queue() for v in providers}
+    for job in pending:
+        v = cfg_by_id[job["config_id"]]["vendor"]
+        queues_by_vendor[v].put_nowait(job)
+
+    vendor_halted: dict[str, str] = {}
     write_lock = asyncio.Lock()
     ok_count = 0
     err_count = 0
+    skipped_halted = 0
+    t_start = time.perf_counter()
+    report_every = 25 if mode == "pilot" else 100
 
-    limits = httpx.Limits(max_connections=conc_per_vendor * 4, max_keepalive_connections=conc_per_vendor * 2)
+    total_workers = sum(int(vendor_conc_map.get(v, conc_per_vendor)) for v in providers)
+    limits = httpx.Limits(max_connections=total_workers * 3, max_keepalive_connections=total_workers * 2)
+
     async with httpx.AsyncClient(limits=limits) as client:
         with out_path.open("a", encoding="utf-8") as fout:
 
-            async def worker(job: dict) -> None:
-                nonlocal ok_count, err_count
-                cfg = cfg_by_id[job["config_id"]]
-                sem = vendor_sems[cfg["vendor"]]
-                async with sem:
+            async def vendor_worker(vendor: str) -> None:
+                nonlocal ok_count, err_count, skipped_halted
+                q = queues_by_vendor[vendor]
+                while not q.empty():
+                    try:
+                        job = q.get_nowait()
+                    except asyncio.QueueEmpty:
+                        break
+                    if vendor in vendor_halted:
+                        skipped_halted += 1
+                        q.task_done()
+                        continue
+
+                    cfg = cfg_by_id[job["config_id"]]
                     req_ts = datetime.now(timezone.utc).isoformat()
                     res = await call_chat_with_retry(
                         client,
@@ -96,6 +123,20 @@ async def run_batch(mode: str, limit: int | None, config_filter: str | None) -> 
                         defaults,
                         meta=job,
                     )
+                    if res.http_status == 403 and "not allowed by policy" in (res.error or ""):
+                        raise PermissionError(res.error)
+                    if not mock_enabled():
+                        # 250ms slot-release cooldown prevents server-side stream teardown 429 collisions
+                        await asyncio.sleep(0.25)
+
+                    if not res.ok and _is_balance_exhausted(res.http_status, res.error):
+                        vendor_halted[vendor] = res.error or "HTTP 402 Insufficient Balance"
+                        print(
+                            f"  [HALT VENDOR={vendor}] Balance exhausted ({vendor_halted[vendor][:120]}). "
+                            f"Pausing remaining {q.qsize()} calls for {vendor}; other vendors continue!",
+                            flush=True,
+                        )
+
                     record = {
                         **job,
                         "requested_at_utc": req_ts,
@@ -112,12 +153,35 @@ async def run_batch(mode: str, limit: int | None, config_filter: str | None) -> 
                         else:
                             err_count += 1
                         total_done = ok_count + err_count
-                        if total_done % 250 == 0 or total_done == len(pending):
-                            print(f"  progress: {total_done:,}/{len(pending):,} (ok={ok_count:,}, err={err_count:,})")
+                        if total_done % report_every == 0 or (total_done + skipped_halted) >= len(pending):
+                            elapsed_m = (time.perf_counter() - t_start) / 60.0
+                            rate = total_done / max(0.01, elapsed_m)
+                            rem = max(0, len(pending) - total_done - skipped_halted)
+                            eta_m = rem / max(0.1, rate)
+                            print(
+                                f"  progress: {total_done:,}/{len(pending):,} "
+                                f"(ok={ok_count:,}, err={err_count:,}, skipped={skipped_halted:,}) | "
+                                f"elapsed={elapsed_m:.1f}m | speed={rate:.1f}/min | ETA={eta_m:.1f}m",
+                                flush=True,
+                            )
+                    q.task_done()
 
-            await asyncio.gather(*(worker(j) for j in pending))
+            tasks = []
+            for v in providers:
+                n_w = int(vendor_conc_map.get(v, conc_per_vendor))
+                for _ in range(n_w):
+                    tasks.append(asyncio.create_task(vendor_worker(v)))
+            await asyncio.gather(*tasks)
 
-    print(f"[03_run_inference] Finished batch: ok={ok_count:,}, err={err_count:,} -> {out_path}")
+    print(
+        f"[03_run_inference] Finished batch: ok={ok_count:,}, err={err_count:,}, "
+        f"paused_due_to_balance={skipped_halted:,} -> {out_path}",
+        flush=True,
+    )
+    if vendor_halted:
+        print(f"[03_run_inference] Halted vendors needing top-up: {list(vendor_halted.keys())}", flush=True)
+        return 2
+    return 0 if err_count == 0 else 1
 
 
 def main() -> None:
@@ -126,7 +190,8 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--configs", type=str, default=None, help="Comma-separated config_ids filter")
     args = ap.parse_args()
-    asyncio.run(run_batch(mode=args.mode, limit=args.limit, config_filter=args.configs))
+    code = asyncio.run(run_batch(mode=args.mode, limit=args.limit, config_filter=args.configs))
+    sys.exit(code)
 
 
 if __name__ == "__main__":

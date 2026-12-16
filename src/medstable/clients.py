@@ -293,8 +293,10 @@ async def call_chat_with_retry(
         if res.ok:
             return res
         last = res
-        if res.http_status not in RETRY_STATUS and res.http_status is not None and res.http_status != 0:
+        # Retry on HTTP 408/409/425/429/5xx, pre-response network errors (None/0), and mid-stream drops (status=200 but ok=False)
+        if res.http_status is not None and res.http_status not in RETRY_STATUS and res.http_status not in (0, 200):
             break
         if attempt < max_retries:
-            await asyncio.sleep(min(30.0, (2 ** (attempt - 1)) + random.uniform(0.1, 0.9)))
+            backoff = min(45.0, (2 ** attempt) + random.uniform(0.3, 1.2))
+            await asyncio.sleep(backoff)
     return last

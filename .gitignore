@@ -6,10 +6,14 @@ __pycache__/
 .mpl_cache/
 ~$*.xlsx
 ~$*.docx
+docs/05_career_portfolio_kit.md
 data/blinding/*
 !data/blinding/.gitkeep
 data/responses/*.jsonl
 data/pilot/*.jsonl
 data/extractions/*
 !data/extractions/.gitkeep
+!data/extractions/extracted_full.jsonl
+!data/extractions/double_100_coded.json
+!data/extractions/workbench_double_100.html
 results/mock_smoke_figures/

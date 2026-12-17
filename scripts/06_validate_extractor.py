@@ -60,9 +60,20 @@ def _load_human_coded(coded_path: Path, key_path: Path) -> dict[str, dict]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", choices=("pilot", "full"), default="full")
-    ap.add_argument("--human-val", type=Path, default=ROOT / "data" / "extractions" / "val_300_coded.json")
-    ap.add_argument("--human-double", type=Path, default=ROOT / "data" / "extractions" / "double_100_coded.json")
+    ap.add_argument(
+        "--val-pack",
+        choices=("double_100", "val_300"),
+        default="double_100",
+        help="使用 100 条盲评包 (double_100，推荐轻量化方案) 或 300 条盲评包 (val_300)",
+    )
+    ap.add_argument("--human-val", type=Path, default=None, help="研究者盲标导出的 JSON 路径")
+    ap.add_argument("--human-double", type=Path, default=ROOT / "data" / "extractions" / "double_100_second_coded.json")
     args = ap.parse_args()
+
+    if args.human_val is None:
+        default_p = ROOT / "data" / "extractions" / f"{args.val_pack}_coded.json"
+        fallback_p = ROOT / "data" / "extractions" / "val_300_coded.json"
+        args.human_val = default_p if default_p.exists() else fallback_p
 
     study_cfg = yaml.safe_load((ROOT / "config" / "study.yaml").read_text(encoding="utf-8"))
     ext_path = ROOT / "data" / "extractions" / f"extracted_{args.source}.jsonl"
@@ -72,7 +83,7 @@ def main() -> None:
         if ln.strip()
     }
 
-    val_key = ROOT / "data" / "blinding" / "val_300_key.json"
+    val_key = ROOT / "data" / "blinding" / f"{args.val_pack}_key.json"
     human_val = _load_human_coded(args.human_val, val_key)
 
     common_ids = [cid for cid in human_val if cid in ext_by_call]

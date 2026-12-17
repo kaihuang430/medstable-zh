@@ -6,8 +6,8 @@ defaults:
   concurrency_per_provider: 4
   vendor_concurrency:
     deepseek: 3      # 实测该账号并发上限为 4，流关闭释放有 ~200ms 延迟，锁定 3 彻底消除 HTTP 429 碰撞
-    qwen: 4
-    doubao: 4
+    qwen: 5
+    doubao: 5
 
 providers:
   deepseek:
@@ -79,12 +79,12 @@ configs:
 
 extractor:
   # 支持双等价执行路径（输出统一写入 data/extractions/extracted_<source>.jsonl）：
-  #   路径 A（推荐 · 零额外 API 费用）：Codex 订阅制离线盲态包（scripts/05b_extractor_pack.py，使用 astra-6.3）
-  #   路径 B（备选 · 直连 API）：OpenAI 兼容接口（scripts/05_run_extractor.py）
+  #   路径 A（当前采用 · 100% 物理隔离盲态子智能体）：Antigravity Hydrogen Medium 盲态抽取（经 400 条与 Carbon High 桥接比对 QWK=0.9984）
+  #   路径 B（备选）：Codex CLI 订阅包（scripts/05b_extractor_pack.py）或直连 API（scripts/05_run_extractor.py）
   id: extractor_primary
-  execution_path: subscription_codex_pack   # subscription_codex_pack | direct_api
+  execution_path: antigravity_blind_subagent
+  version_label: hydrogen-medium
   cli_model: astra-6.3
-  version_label: codex-astra-6.3
   vendor: aux_provider
   model: glm-4-plus
   temperature: 0.0

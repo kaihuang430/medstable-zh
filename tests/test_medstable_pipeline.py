@@ -21,11 +21,18 @@ from medstable.schema import (  # noqa: E402
     symmetric_5draw_excess_flip,
 )
 from medstable.stats import (  # noqa: E402
+    _ordered_logit_nll_grad_hess,
+    bh_adjust,
+    cluster_bootstrap_mean_ci_and_p,
     cohen_kappa_binary,
+    fit_clustered_binary_logit,
+    fit_clustered_ordered_logit,
     fleiss_kappa,
     holm_adjust,
     non_adjacent_error_rate,
+    per_class_prf,
     quadratic_weighted_kappa,
+    wilson_ci,
 )
 from medstable.variants import build_call_schedule, expand_item_variants  # noqa: E402
 
@@ -113,3 +120,65 @@ def test_codex_subscription_pack_distinct_interleave() -> None:
     for s in range(0, 80, 10):
         chunk_items = [x["item_id"] for x in ordered[s : s + 10]]
         assert len(set(chunk_items)) == 10
+
+
+def test_v11_multiplicity_wilson_prf_and_bootstrap_concordance() -> None:
+    qs = bh_adjust([0.005, 0.02, 0.50, 0.80])
+    assert abs(qs[0] - 0.02) < 1e-12
+    assert abs(qs[1] - 0.04) < 1e-12
+    assert qs[0] <= qs[1] <= qs[2] <= qs[3] <= 1.0
+
+    p, lo, hi = wilson_ci(0, 100)
+    assert p == 0.0 and lo == 0.0 and 0.02 < hi < 0.05
+
+    prf = per_class_prf([0, 0, 1, 2, 2, 3], [0, 1, 1, 1, 2, 3], levels=(0, 1, 2, 3))
+    by_lvl = {r["level"]: r for r in prf}
+    assert abs(by_lvl[2]["recall"] - 0.5) < 1e-12
+    assert abs(by_lvl[3]["recall"] - 1.0) < 1e-12
+
+    # Concordance: strictly positive cluster array -> CI > 0 and p_boot < 0.05
+    vals = [0.05] * 25 + [0.0] * 35
+    st = cluster_bootstrap_mean_ci_and_p(vals, n_boot=4000, seed=505)
+    assert st["ci_low"] > 0.0 and st["p_boot"] < 0.05 and st["p_signflip"] < 0.05
+
+
+def test_ordered_logit_grad_hess_and_clustered_regressions() -> None:
+    rng = np.random.default_rng(1234)
+    n = 240
+    X = rng.normal(size=(n, 2))
+    beta_true = np.array([0.6, -0.4])
+    alpha_true = np.array([-1.1, 0.1, 1.3])
+    eta = X @ beta_true
+    # Draw synthetic ordered outcomes
+    u = rng.uniform(size=n)
+    probs_cum = 1.0 / (1.0 + np.exp(-(alpha_true[None, :] - eta[:, None])))
+    y = np.sum(u[:, None] > probs_cum, axis=1).astype(int)
+    clusters = np.repeat(np.arange(30), n // 30)
+
+    # Verify analytical gradient and negative Hessian vs central finite differences
+    nll0, grad0, _, H0 = _ordered_logit_nll_grad_hess(beta_true, alpha_true, X, y, n_levels=4)
+    theta0 = np.concatenate([beta_true, alpha_true])
+    eps = 1e-5
+    num_grad = np.zeros_like(theta0)
+    num_H = np.zeros((len(theta0), len(theta0)))
+    for j in range(len(theta0)):
+        tp = theta0.copy(); tp[j] += eps
+        tm = theta0.copy(); tm[j] -= eps
+        fp, gp, _, _ = _ordered_logit_nll_grad_hess(tp[:2], tp[2:], X, y, n_levels=4)
+        fm, gm, _, _ = _ordered_logit_nll_grad_hess(tm[:2], tm[2:], X, y, n_levels=4)
+        num_grad[j] = (fp - fm) / (2.0 * eps)
+        num_H[:, j] = (gp - gm) / (2.0 * eps)
+    assert np.max(np.abs(grad0 - num_grad)) < 1e-5
+    assert np.max(np.abs(H0 - num_H)) < 1e-4
+
+    ord_rows = fit_clustered_ordered_logit(X, y, clusters, ["x1", "x2"], n_levels=4)
+    assert all(r["converged"] for r in ord_rows)
+    by_term = {r["term"]: r for r in ord_rows}
+    assert by_term["x1"]["estimate"] > 0.0 and by_term["x2"]["estimate"] < 0.0
+
+    # Verify fractional/binary clustered logit
+    X_bin = np.column_stack([np.ones(n), X])
+    y_bin = (y >= 2).astype(float)
+    bin_rows = fit_clustered_binary_logit(X_bin, y_bin, clusters, ["intercept", "x1", "x2"])
+    assert all(r["converged"] for r in bin_rows)
+    assert bin_rows[1]["estimate"] > 0.0 and bin_rows[2]["estimate"] < 0.0

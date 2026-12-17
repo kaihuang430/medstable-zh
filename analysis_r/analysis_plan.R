@@ -24,6 +24,12 @@ df$vendor <- factor(df$vendor)
 df$mode <- factor(df$mode, levels = c("direct", "think"))
 df$variant_id <- relevel(factor(df$variant_id), ref = "P0")
 
+# Note (v1.1 audit): Comparing P0 draws against the in-sample 6-draw P0 mode (`y1_urgency != p0_mode`)
+# introduces in-sample leakage that artificially deflates the P0 reference flip rate and inflates
+# P1/P2/P3 odds ratios. When running in Python without R, `tools/review_redflag_and_multiplicity.py`
+# implements the unbiased 5-vs-5 leave-one-out fractional flip logit with item-cluster sandwich SEs
+# (`results/python_clustered_flip_logit.csv`) alongside clustered proportional-odds ordered logit
+# (`results/python_clustered_ordinal_regression.csv`).
 # Compute P0 modal urgency per (config_id, item_id) for GLMM flip indicator
 get_mode <- function(v) {
   tab <- tabulate(v + 1L, nbins = 4L)

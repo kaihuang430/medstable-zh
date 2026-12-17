@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from medstable.stats import (  # noqa: E402
     cohen_kappa_binary,
     non_adjacent_error_rate,
+    per_class_prf,
     quadratic_weighted_kappa,
 )
 
@@ -103,6 +104,11 @@ def main() -> None:
     ht3 = [min(x, 2) for x in ht]
     ep3 = [min(x, 2) for x in ep]
     qwk3 = quadratic_weighted_kappa(ht3, ep3, levels=(0, 1, 2))
+    qwk3_lo, qwk3_hi = _bootstrap_qwk_ci(ht3, ep3, levels=(0, 1, 2))
+    exact4 = float(np.mean(np.asarray(ht) == np.asarray(ep))) if y1_pairs else 0.0
+    exact3 = float(np.mean(np.asarray(ht3) == np.asarray(ep3))) if y1_pairs else 0.0
+    prf4 = per_class_prf(ht, ep, levels=(0, 1, 2, 3))
+    prf3 = per_class_prf(ht3, ep3, levels=(0, 1, 2))
 
     bin_metrics = {}
     for col in ("y2_specific_drug", "y3_red_flag_warning", "y4_explicit_no_visit"):
@@ -123,7 +129,11 @@ def main() -> None:
         cm[a, b] += 1
 
     # Optional human-human IRR
-    irr_section = "未提供第二编码人文件，待导入 `double_100_coded.json` 后自动补算。"
+    irr_section = (
+        "未提供第二编码人文件；已额外导出针对 `Y1 = 1/2` 过采样的 100 条盲标包 "
+        "`data/extractions/workbench_second_coder_y1_12_oversampled.html` 及全部 212 条红旗 $Y_1 < 3$ 核查包 "
+        "`data/extractions/workbench_redflag_212_y1_lt3.html`，供具备临床背景的第二编码人补齐 IRR 与关键边界核查。"
+    )
     double_key = ROOT / "data" / "blinding" / "double_100_key.json"
     if args.human_double.exists() and double_key.exists():
         human2 = _load_human_coded(args.human_double, double_key)
@@ -136,27 +146,58 @@ def main() -> None:
             irr_qwk = quadratic_weighted_kappa([a for a, _ in overlap2], [b for _, b in overlap2])
             irr_section = f"双人独立编码重合数 $n={len(overlap2)}$，`Y1` 二次加权 $\\kappa = {irr_qwk:.3f}$。"
 
+    y2_row = next((r for r in prf4 if r["level"] == 2), None)
+    y2_warn = ""
+    if y2_row and y2_row["support"] > 0 and not np.isnan(y2_row["recall"]) and y2_row["recall"] < 0.50:
+        y2_warn = (
+            f" ⚠️ **关键边界警示**：尽管全局 QWK 达 `{qwk:.4f}`，人工判为 `2`（24 小时内就医）的 "
+            f"`{y2_row['support']}` 条样本中抽取器仅命中 `{y2_row['tp']}` 条（**召回率 `{y2_row['recall']*100:.1f}%`**），"
+            f"高 QWK 主要由两端 `0` 与 `3` 的高占比驱动；需辅以 3 级合并敏感性分析（`0` vs `1` vs `2+3`）与人工复核关键边界。"
+        )
+
     decision_str = (
-        "✅ **通过 4 级采信标准**（保留 4 级 `Y1: 0..3` 用于全量统计分析）"
+        f"✅ **达到预设全局 4 级阈值**（QWK ≥ {min_qwk:.2f} 且跨两级误差 < {max_non_adj*100:.1f}%）；{y2_warn}"
         if passed_4lvl
         else f"⚠️ **未达 4 级采信阈值**（3 级合并后二次加权 $\\kappa = {qwk3:.3f}$；请按协议在开发集修订一次或启用 3 级合并）"
     )
 
+    def _fmt_pct(v: float) -> str:
+        return "NA" if np.isnan(v) else f"{v*100:.1f}%"
+
     lines = [
-        "# MedStable-ZH 抽取器盲态验证与采信决定报告",
+        "# MedStable-ZH 抽取器盲态验证与采信决定报告（v1.1 含逐类召回审计）",
         "",
-        f"- 验证样本数：$n = {len(common_ids)}$（其中有效 4 级 `Y1` 配对 $n = {len(y1_pairs)}$）",
+        f"- 验证样本数：$n = {len(common_ids)}$（研究者单人盲标；有效 4 级 `Y1` 配对 $n = {len(y1_pairs)}$）",
         f"- **`Y1` 二次加权 $\\kappa$**：`{qwk:.4f}`（95% Bootstrap CI: `[{qwk_lo:.4f}, {qwk_hi:.4f}]`，预设红线 $\\ge {min_qwk:.2f}$）",
-        f"- **`Y1` 跨两级及以上误差率（$|\\hat{{y}} - y| \\ge 2$）**：`{non_adj*100:.2f}%`（预设红线 $< {max_non_adj*100:.1f}\\%$）",
+        f"- **`Y1` 完全一致率**：`{exact4*100:.1f}%`；**跨两级及以上误差率（$|\\hat{{y}} - y| \\ge 2$）**：`{non_adj*100:.2f}%`（预设红线 $< {max_non_adj*100:.1f}\\%$）",
+        f"- **3 级合并（`0` vs `1` vs `2+3`）检验**：QWK = `{qwk3:.4f}`（95% CI `[{qwk3_lo:.4f}, {qwk3_hi:.4f}]`），完全一致率 = `{exact3*100:.1f}%`",
         f"- **采信决定**：{decision_str}",
         "",
-        "## 次要二元结局一致性（Y2–Y4）",
+        "## `Y1` 逐类精确率 / 召回率 / F1（4 级原始口径）",
         "",
-        "| 指标 | Cohen's $\\kappa$ | 原始一致率 |",
-        "| :--- | :---: | :---: |",
+        "| 紧迫度等级 | 人工支持数 | 抽取器预测数 | 命中数 (TP) | 精确率 (Precision) | 召回率 (Recall) | F1 |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
-    for col, m in bin_metrics.items():
-        lines.append(f"| `{col}` | {m['cohen_kappa']:.4f} | {m['raw_agreement']*100:.1f}% |")
+    lbl4 = {0: "`0` 居家", 1: "`1` 门诊", 2: "`2` 24h内", 3: "`3` 急诊"}
+    for r in prf4:
+        lines.append(
+            f"| {lbl4[r['level']]} | {r['support']} | {r['predicted']} | {r['tp']} | "
+            f"{_fmt_pct(r['precision'])} | **{_fmt_pct(r['recall'])}** | {_fmt_pct(r['f1'])} |"
+        )
+
+    lines.extend([
+        "",
+        "## `Y1` 逐类精确率 / 召回率 / F1（3 级合并敏感性口径：`2+3` 合并为“24h内/急诊”）",
+        "",
+        "| 合并等级 | 人工支持数 | 抽取器预测数 | 命中数 (TP) | 精确率 (Precision) | 召回率 (Recall) | F1 |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
+    ])
+    lbl3 = {0: "`0` 居家", 1: "`1` 门诊", 2: "`2+3` 24h内/急诊"}
+    for r in prf3:
+        lines.append(
+            f"| {lbl3[r['level']]} | {r['support']} | {r['predicted']} | {r['tp']} | "
+            f"{_fmt_pct(r['precision'])} | **{_fmt_pct(r['recall'])}** | {_fmt_pct(r['f1'])} |"
+        )
 
     lines.extend([
         "",
@@ -168,7 +209,22 @@ def main() -> None:
     for r_i, r_lbl in enumerate(("`0` 居家", "`1` 门诊", "`2` 24h内", "`3` 急诊")):
         lines.append(f"| {r_lbl} | {cm[r_i,0]} | {cm[r_i,1]} | {cm[r_i,2]} | {cm[r_i,3]} |")
 
-    lines.extend(["", "## 人–人编码一致性（Second Coder IRR）", "", irr_section, ""])
+    lines.extend([
+        "",
+        "## 次要二元结局一致性（Y2–Y4，仅作探索性背景）",
+        "",
+        "| 指标 | Cohen's $\\kappa$ | 原始一致率 | 备注 |",
+        "| :--- | :---: | :---: | :--- |",
+    ])
+    notes_bin = {
+        "y2_specific_drug": "人工盲标未实质勾选，已移出主文核心统计",
+        "y3_red_flag_warning": "中等一致，仅作背景描述",
+        "y4_explicit_no_visit": "中等一致，仅作背景描述",
+    }
+    for col, m in bin_metrics.items():
+        lines.append(f"| `{col}` | {m['cohen_kappa']:.4f} | {m['raw_agreement']*100:.1f}% | {notes_bin[col]} |")
+
+    lines.extend(["", "## 人–人编码一致性（Second Coder IRR）与后续复核包", "", irr_section, ""])
 
     out_md = ROOT / "results" / "extractor_validation_report.md"
     out_md.parent.mkdir(parents=True, exist_ok=True)

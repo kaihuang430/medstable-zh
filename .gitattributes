@@ -1,4 +1,4 @@
-# Mark auto-generated offline HTML workbenches (with embedded JSON payloads) as generated
-# so GitHub Linguist reflects actual source code languages (Python / HTML template / R).
-data/questions/*.html linguist-generated=true
-data/extractions/*.html linguist-generated=true
+# Exclude auto-generated embedded-data HTML workbenches and data artifacts from GitHub Linguist stats
+data/**/*.html linguist-generated=true
+results/**/*.svg linguist-generated=true
+*.jsonl linguist-generated=true

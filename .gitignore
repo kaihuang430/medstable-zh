@@ -15,5 +15,6 @@ data/extractions/*
 !data/extractions/.gitkeep
 !data/extractions/extracted_full.jsonl
 !data/extractions/double_100_coded.json
-!data/extractions/workbench_double_100.html
+!data/extractions/archive/
+!data/extractions/archive/*
 results/mock_smoke_figures/

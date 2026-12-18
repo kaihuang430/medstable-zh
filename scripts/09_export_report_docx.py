@@ -12,7 +12,7 @@ from pathlib import Path
 
 from docx import Document
 from docx.oxml.ns import qn
-from docx.shared import Pt
+from docx.shared import Cm, Pt
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -72,6 +72,10 @@ def build_reference() -> None:
     for style in doc.styles:
         if getattr(style, "name", None) in sizes and hasattr(style, "font"):
             style.font.size = Pt(sizes[style.name])
+    for section in doc.sections:  # A4，四边 2.2 cm：正文区 16.6 × 25.3 cm，图 1 连同标题和图注可放在同一页
+        section.page_width, section.page_height = Cm(21.0), Cm(29.7)
+        section.left_margin = section.right_margin = Cm(2.2)
+        section.top_margin = section.bottom_margin = Cm(2.2)
     doc.save(REF)
 
 

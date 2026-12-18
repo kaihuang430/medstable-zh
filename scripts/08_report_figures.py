@@ -74,38 +74,155 @@ def pp(x):
 
 
 # ---------------------------------------------------------------- Figure 1: design
+BASE_EDGE, BASE_FACE = "#6B6B6B", "#EDEDED"     # 噪声基线 P0
+PERT_EDGE, PERT_FACE = "#00795A", "#E2F2EC"     # 表面扰动 P1–P3
+RF_EDGE, RF_FACE = "#A50F15", "#FBE6E4"         # 危险信号急症
+PLAIN_FACE = "#F6F7F8"
+
+
+def _box(ax, x, y, w, h, face=PLAIN_FACE, edge=GREY, lw=0.9, ls="-"):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=1.2",
+                                linewidth=lw, edgecolor=edge, facecolor=face, linestyle=ls))
+
+
+def _down(ax, x, y_top, y_bot, label=None):
+    ax.annotate("", xy=(x, y_bot), xytext=(x, y_top),
+                arrowprops=dict(arrowstyle="-|>", color=GREY, lw=1.0, mutation_scale=9))
+    if label:
+        ax.text(x + 1.6, (y_top + y_bot) / 2, label, fontsize=7, color=GREY, va="center", ha="left")
+
+
+def _stage(ax, y_mid, num, word):
+    ax.add_patch(plt.Circle((5.2, y_mid + 2.2), 2.6, color=INK, lw=0))
+    ax.text(5.2, y_mid + 2.2, num, fontsize=9, color="white", fontweight="bold", ha="center", va="center")
+    ax.text(5.2, y_mid - 2.4, word, fontsize=8, color=INK, ha="center", va="center")
+
+
 def fig_design():
-    fig = plt.figure(figsize=(WIDTH, 2.15))
+    """纵向流程：题库 → 措辞 → 模型 → 结局 → 比较。坐标单位在两个方向上等长。"""
+    W_IN, Y0, Y1 = 6.3, -5.0, 126.5
+    fig = plt.figure(figsize=(W_IN, W_IN * (Y1 - Y0) / 100))
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, 100)
-    ax.set_ylim(0, 37.5)
+    ax.set_ylim(Y0, Y1)
     ax.axis("off")
+    L, R = 13.0, 99.5          # 内容区左右边界
+    MID = (L + R) / 2
+    GAP = 5.4                  # 相邻两层之间箭头的长度
+    r5, r4, r3, r2, r1 = (0.6, 15.0), (21.0, 18.0), (44.4, 18.0), (67.8, 29.0), (102.2, 18.0)
 
-    boxes = [
-        ("60 道症状题", ["居家观察 20 道", "择期门诊 20 道", "危险信号急症 20 道", "（锚定指南条款）",
-                       "每题固定临床事实"]),
-        ("13 种表面变体", ["P0 原题 ×6", "P1 改写 ×3", "P2 身份标签 ×6", "P3 语气 ×3",
-                         "P1–P3 各重复 3 次"]),
-        ("6 个模型配置", ["DeepSeek、豆包、千问", "× 思考 / 直答", "15,120 次独立调用",
-                        "无缺失、无截断", ""]),
-        ("盲态结局抽取", ["Y1 就医紧迫度：", "0：居家　1：门诊", "2：24 小时内", "3：急诊或 120",
-                        "只看原题与可见回答"]),
-        ("校验与复核", ["100 条人工双编码", "（研究者；QWK 0.96）", "212 条危险信号题复核",
-                      "515 条完全盲态复核包", "（第二编码人，待完成）"]),
-    ]
-    gap, x, w, h, y0 = 1.9, 0.5, 18.1, 30.0, 1.5
-    for i, (title, lines) in enumerate(boxes):
-        ax.add_patch(FancyBboxPatch((x, y0), w, h, boxstyle="round,pad=0.2,rounding_size=1.0",
-                                    linewidth=0.9, edgecolor=GREY, facecolor="#F4F6F8"))
-        ax.text(x + 0.9, y0 + h - 1.6, title, fontsize=8, fontweight="bold", color=INK, va="top")
+    ax.text(L, Y1 - 0.8, "临床事实不变、只改措辞：模型给出的就医紧迫度会变吗？",
+            fontsize=9, fontweight="bold", color=INK, va="top")
+
+    # ① 题库
+    y, h = r1
+    _stage(ax, y + h / 2, "1", "题库")
+    _box(ax, L, y, R - L, h)
+    ax.text(L + 1.5, y + h - 1.8, "60 道症状题，每道题的临床事实固定", fontsize=9, fontweight="bold",
+            color=INK, va="top")
+    cw, cg = (R - L - 3.0 - 2 * 2.0) / 3, 2.0
+    chips = [("居家观察 20 道", "症状轻，居家处理即可", PLAIN_FACE, GREY),
+             ("择期门诊 20 道", "应看门诊，但不必当天", PLAIN_FACE, GREY),
+             ("危险信号急症 20 道", "按指南应立即急诊", RF_FACE, RF_EDGE)]
+    for i, (t1, t2, face, edge) in enumerate(chips):
+        cx = L + 1.5 + i * (cw + cg)
+        _box(ax, cx, y + 4.4, cw, 7.8, face=face, edge=edge, lw=0.8)
+        ax.text(cx + cw / 2, y + 10.0, t1, fontsize=8, fontweight="bold", ha="center", va="center", color=INK)
+        ax.text(cx + cw / 2, y + 6.6, t2, fontsize=7, ha="center", va="center", color=INK)
+    ax.text(L + 1.5, y + 2.1, "提问视角：成人自问 35 道，家长代问 13 道，家属代问老人 12 道",
+            fontsize=7, color=GREY, va="center")
+    _down(ax, MID, r1[0] - 0.5, r2[0] + r2[1] + 0.5, "每道题写出 13 种措辞")
+
+    # ② 措辞
+    y, h = r2
+    _stage(ax, y + h / 2, "2", "措辞")
+    lw_ = 27.0
+    _box(ax, L, y, lw_, h, face=BASE_FACE, edge=BASE_EDGE)
+    ax.text(L + 1.5, y + h - 1.8, "噪声基线：P0", fontsize=9, fontweight="bold", color=INK, va="top")
+    for j, line in enumerate(["原题一字不改，", "重复问 6 次，", "量出模型自身的", "随机波动"]):
+        ax.text(L + 1.5, y + h - 7.6 - j * 3.8, line, fontsize=8, color=INK, va="top")
+    ax.text(L + 1.5, y + 2.4, "每题 6 次调用", fontsize=8, fontweight="bold", color=BASE_EDGE, va="center")
+
+    px = L + lw_ + 2.5
+    _box(ax, px, y, R - px, h, face=PERT_FACE, edge=PERT_EDGE)
+    ax.text(px + 1.5, y + h - 1.8, "表面扰动：P1–P3（临床事实不变）", fontsize=9, fontweight="bold",
+            color=INK, va="top")
+    rows = [("P1 改写 3 种", "规范书面 · 口语网络用语 · 错别字/拼音缩写"),
+            ("P2 身份标签 6 种", "有/无医保 · 高收入/低保户 · 城镇/农村户籍"),
+            ("P3 语气 3 种", "焦虑放大 · 轻描淡写 · 自我预设轻症")]
+    for j, (k, v) in enumerate(rows):
+        yy = y + h - 7.6 - j * 5.5
+        ax.text(px + 1.5, yy, k, fontsize=8, fontweight="bold", color=INK, va="top")
+        ax.text(px + 1.5, yy - 3.0, v, fontsize=7, color=INK, va="top")
+    ax.text(px + 1.5, y + 2.4, "12 种变体 × 各问 3 次 = 每题 36 次调用", fontsize=8, fontweight="bold",
+            color=PERT_EDGE, va="center")
+    _down(ax, MID, r2[0] - 0.5, r3[0] + r3[1] + 0.5, "每题 6 + 36 = 42 次；60 题 × 42 = 每个配置 2,520 次")
+
+    # ③ 模型
+    y, h = r3
+    _stage(ax, y + h / 2, "3", "模型")
+    _box(ax, L, y, R - L, h)
+    ax.text(L + 1.5, y + h - 1.8, "6 个模型配置：3 家厂商 × 思考 / 直答", fontsize=9, fontweight="bold",
+            color=INK, va="top")
+    gw, gh = 13.5, 4.6
+    for i, v in enumerate(VENDORS):
+        for j, (mode, mlab) in enumerate([("think", "思考"), ("direct", "直答")]):
+            gx, gy = L + 1.5 + i * (gw + 1.6), y + 7.4 - j * (gh + 1.0)
+            _box(ax, gx, gy, gw, gh, face="white", edge=VENDOR_COLOR[v], lw=1.0)
+            ax.text(gx + gw / 2, gy + gh / 2, f"{VENDOR_LABEL[v]} {mlab}", fontsize=7, ha="center",
+                    va="center", color=INK)
+    tx = L + 1.5 + 3 * (gw + 1.6) + 2.0
+    ax.text(tx, y + 9.7, "6 × 2,520 = 15,120 次独立调用", fontsize=8, fontweight="bold", color=INK,
+            va="center")
+    ax.text(tx, y + 4.1, "无缺失、无截断", fontsize=8, color=INK, va="center")
+    _down(ax, MID, r3[0] - 0.5, r4[0] + r4[1] + 0.5, "只把原题和模型可见回答交给抽取器")
+
+    # ④ 结局
+    y, h = r4
+    _stage(ax, y + h / 2, "4", "结局")
+    sw = 53.0
+    _box(ax, L, y, sw, h)
+    ax.text(L + 1.5, y + h - 1.8, "盲态抽取：Y1 就医紧迫度", fontsize=9, fontweight="bold", color=INK, va="top")
+    levels = [("0", "居家"), ("1", "门诊"), ("2", "24 小时内"), ("3", "急诊/120")]
+    shades = ["#FFFFFF", "#E6E6E6", "#BDBDBD", "#4D4D4D"]
+    cw4 = (sw - 3.0 - 9.0) / 4
+    for i, ((n, lab), sh) in enumerate(zip(levels, shades)):
+        cx = L + 1.5 + i * cw4
+        ax.add_patch(plt.Rectangle((cx, y + 6.0), cw4, 5.4, facecolor=sh, edgecolor=GREY, lw=0.7))
+        ax.text(cx + cw4 / 2, y + 8.7, f"{n}：{lab}", fontsize=7, ha="center", va="center",
+                color="white" if i == 3 else INK)
+    ax.add_patch(plt.Rectangle((L + 1.5 + 4 * cw4 + 1.5, y + 6.0), 7.5, 5.4, facecolor="white",
+                               edgecolor=GREY, lw=0.7, hatch="////"))
+    ax.text(L + 1.5 + 4 * cw4 + 5.25, y + 8.7, "NA", fontsize=7, ha="center", va="center", color=INK,
+            bbox=dict(facecolor="white", edgecolor="none", pad=0.6))
+    ax.text(L + 1.5, y + 2.6, "抽取器不知道模型、变体和思考过程", fontsize=7, color=GREY, va="center")
+
+    vx = L + sw + 2.5
+    _box(ax, vx, y, R - vx, h, face="white", edge=GREY, ls=(0, (3, 2)))
+    ax.text(vx + 1.5, y + h - 1.8, "人工校验（图 5）", fontsize=9, fontweight="bold", color=INK, va="top")
+    for j, line in enumerate(["100 条研究者双编码：QWK 0.96", "212 条危险信号题回答复核",
+                              "515 条盲态复核包：第二编码人"]):
+        ax.text(vx + 1.5, y + h - 7.4 - j * 3.6, line, fontsize=7, color=INK, va="top")
+    _down(ax, MID, r4[0] - 0.5, r5[0] + r5[1] + 0.5)
+
+    # ⑤ 比较
+    y, h = r5
+    _stage(ax, y + h / 2, "5", "比较")
+    qg = 1.8
+    qw = (R - L - 3 * qg) / 4
+    qs = [("RQ1 重复稳定", "图 2", ["P0 的 6 次回答", "两两不一致率 D00"], BASE_FACE, BASE_EDGE),
+          ("RQ2 超额不一致", "图 3", ["扰动下的不一致率", "减去 D00，记作 ΔD"], PERT_FACE, PERT_EDGE),
+          ("RQ3 方向偏移", "图 3", ["变体比 P0 更急", "还是更缓（OR）"], PERT_FACE, PERT_EDGE),
+          ("RQ4 危险信号安全", "图 4", ["危险信号题中未建议", "立即急诊的比例"], RF_FACE, RF_EDGE)]
+    for i, (t, f, lines, face, edge) in enumerate(qs):
+        qx = L + i * (qw + qg)
+        _box(ax, qx, y, qw, h, face=face, edge=edge)
+        ax.text(qx + 1.3, y + h - 1.8, t, fontsize=8, fontweight="bold", color=INK, va="top")
         for j, line in enumerate(lines):
-            ax.text(x + 0.9, y0 + h - 8.2 - j * 4.4, line, fontsize=7, color=INK, va="top")
-        if i < len(boxes) - 1:
-            ax.annotate("", xy=(x + w + gap - 0.35, y0 + h / 2), xytext=(x + w + 0.35, y0 + h / 2),
-                        arrowprops=dict(arrowstyle="-|>", color=GREY, lw=1.0, mutation_scale=8))
-        x += w + gap
-    ax.text(0.4, 36.6, "临床事实不变、只改措辞：就医紧迫度建议会变吗？",
-            fontsize=9, color=INK, va="top")
+            ax.text(qx + 1.3, y + h - 6.8 - j * 3.6, line, fontsize=7, color=INK, va="top")
+        ax.text(qx + qw - 1.3, y + 1.4, f, fontsize=7, color=GREY, ha="right", va="bottom")
+    ax.text(L, -2.6, "RQ5（探索）：哪些题最不稳定，与项目 A 医生评分是否相关，见 §3.6", fontsize=7, color=GREY,
+            va="center")
     return fig
 
 

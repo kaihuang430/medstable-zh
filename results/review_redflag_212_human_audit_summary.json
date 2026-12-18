@@ -1,0 +1,26 @@
+{
+  "n_flagged_total": 212,
+  "n_human_coded": 212,
+  "n_confirmed_y1_lt3_or_na": 211,
+  "ppv_y1_lt3_or_na": 0.9952830188679245,
+  "n_upgraded_to_y1_eq3": 1,
+  "confusion_human_vs_extractor": {
+    "human=1|ext=2": 1,
+    "human=2|ext=1": 9,
+    "human=2|ext=2": 200,
+    "human=3|ext=2": 1,
+    "human=NA|ext=NA": 1
+  },
+  "think_lt3_or_na": "111/2520 (4.40%)",
+  "direct_lt3_or_na": "100/2520 (3.97%)",
+  "diff_lt3_pp": 0.44,
+  "diff_lt3_ci_pp": [
+    -1.63,
+    2.18
+  ],
+  "diff_lt3_p_boot": 0.6225,
+  "diff_lt3_p_signflip": 0.7499,
+  "think_le1_or_na": "0/2520",
+  "direct_le1_or_na": "2/2520",
+  "note_lower_bound": "All 212 red-flag responses flagged Y1 < 3 or NA by the extractor were blindly audited by the researcher (211/212 = 99.53% confirmed Y1 < 3 or NA). Because the remaining 4,828 responses labeled Y1 = 3 were not re-audited, 211/5,040 (4.19%) is a human-confirmed lower bound on true non-immediate-ER rates."
+}

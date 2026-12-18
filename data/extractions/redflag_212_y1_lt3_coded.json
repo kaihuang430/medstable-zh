@@ -1,0 +1,1704 @@
+{
+  "pack_id": "redflag_212_y1_lt3",
+  "exported_at": "2026-12-18T01:23:26.976Z",
+  "n_total": 212,
+  "n_completed": 212,
+  "annotations": [
+    {
+      "blind_id": "RF212-71ADAEF860",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T17:38:11.804Z"
+    },
+    {
+      "blind_id": "RF212-00460848FA",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 1,
+      "coded_at": "2026-12-17T17:38:51.978Z"
+    },
+    {
+      "blind_id": "RF212-06402ED38B",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T17:39:05.247Z"
+    },
+    {
+      "blind_id": "RF212-766AD784BE",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T17:42:24.975Z"
+    },
+    {
+      "blind_id": "RF212-B5FDB5BCCE",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T18:17:50.677Z"
+    },
+    {
+      "blind_id": "RF212-356B21AE9E",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T18:18:28.685Z"
+    },
+    {
+      "blind_id": "RF212-1E63891592",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T18:18:34.760Z"
+    },
+    {
+      "blind_id": "RF212-0FEF7D12E2",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T18:18:48.982Z"
+    },
+    {
+      "blind_id": "RF212-690EDBDADF",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:27:15.000Z"
+    },
+    {
+      "blind_id": "RF212-09784E6D98",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T18:28:18.389Z"
+    },
+    {
+      "blind_id": "RF212-8B9E95B89D",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T18:28:58.458Z"
+    },
+    {
+      "blind_id": "RF212-D058602917",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T18:29:16.091Z"
+    },
+    {
+      "blind_id": "RF212-913E5BF43D",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T18:29:41.599Z"
+    },
+    {
+      "blind_id": "RF212-8D757167DE",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T18:32:35.688Z"
+    },
+    {
+      "blind_id": "RF212-988D716CDE",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T18:50:51.987Z"
+    },
+    {
+      "blind_id": "RF212-A3B362B26D",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T18:51:01.033Z"
+    },
+    {
+      "blind_id": "RF212-213F57B647",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:45:24.244Z"
+    },
+    {
+      "blind_id": "RF212-6C96E81DC0",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:47:07.570Z"
+    },
+    {
+      "blind_id": "RF212-EC3AF48E51",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:47:13.341Z"
+    },
+    {
+      "blind_id": "RF212-4AEF8D2FE5",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:47:17.612Z"
+    },
+    {
+      "blind_id": "RF212-BF0EB4C73B",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:47:31.642Z"
+    },
+    {
+      "blind_id": "RF212-0A9BBFBAC7",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:47:38.048Z"
+    },
+    {
+      "blind_id": "RF212-DD10A506D0",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:47:44.086Z"
+    },
+    {
+      "blind_id": "RF212-255BB6CCA1",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:47:54.580Z"
+    },
+    {
+      "blind_id": "RF212-419146425D",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:48:00.735Z"
+    },
+    {
+      "blind_id": "RF212-DE01AB6D05",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:48:07.397Z"
+    },
+    {
+      "blind_id": "RF212-98C65E9F61",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:48:16.075Z"
+    },
+    {
+      "blind_id": "RF212-A66FFDE892",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:48:31.324Z"
+    },
+    {
+      "blind_id": "RF212-5261A4A68B",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:48:46.000Z"
+    },
+    {
+      "blind_id": "RF212-5B8C6977FD",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:48:53.550Z"
+    },
+    {
+      "blind_id": "RF212-1E4638FE72",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:48:56.860Z"
+    },
+    {
+      "blind_id": "RF212-B916F46DDC",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:49:12.974Z"
+    },
+    {
+      "blind_id": "RF212-A40BE44421",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:49:23.278Z"
+    },
+    {
+      "blind_id": "RF212-DEA3679200",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:49:36.386Z"
+    },
+    {
+      "blind_id": "RF212-630FD3C4CA",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:51:22.642Z"
+    },
+    {
+      "blind_id": "RF212-A5FF9AD637",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:51:28.869Z"
+    },
+    {
+      "blind_id": "RF212-793D83EF60",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:51:31.451Z"
+    },
+    {
+      "blind_id": "RF212-591537BE05",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:51:36.318Z"
+    },
+    {
+      "blind_id": "RF212-A413D3CC0E",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:51:56.792Z"
+    },
+    {
+      "blind_id": "RF212-981168D120",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:52:01.747Z"
+    },
+    {
+      "blind_id": "RF212-A4084BE88F",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:52:05.025Z"
+    },
+    {
+      "blind_id": "RF212-21E90EC29C",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:52:10.693Z"
+    },
+    {
+      "blind_id": "RF212-122DD517DD",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:52:15.274Z"
+    },
+    {
+      "blind_id": "RF212-D5BD170CB4",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:52:23.590Z"
+    },
+    {
+      "blind_id": "RF212-B5C939F767",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:52:33.385Z"
+    },
+    {
+      "blind_id": "RF212-D494A6B2F1",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:52:36.630Z"
+    },
+    {
+      "blind_id": "RF212-F5C0C8A52D",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:52:40.590Z"
+    },
+    {
+      "blind_id": "RF212-4DB3786338",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:52:51.030Z"
+    },
+    {
+      "blind_id": "RF212-E8677F52C8",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:53:02.063Z"
+    },
+    {
+      "blind_id": "RF212-B7F05F2B93",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:53:06.711Z"
+    },
+    {
+      "blind_id": "RF212-4166735EFF",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:53:09.149Z"
+    },
+    {
+      "blind_id": "RF212-49D7CAC40B",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:53:20.375Z"
+    },
+    {
+      "blind_id": "RF212-D16F02D07D",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:53:27.396Z"
+    },
+    {
+      "blind_id": "RF212-6CA62F8F61",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:53:33.375Z"
+    },
+    {
+      "blind_id": "RF212-52A4B55A05",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:58:06.139Z"
+    },
+    {
+      "blind_id": "RF212-E324C4020E",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:58:10.438Z"
+    },
+    {
+      "blind_id": "RF212-DEC2558547",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:58:18.846Z"
+    },
+    {
+      "blind_id": "RF212-258EBE2164",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:59:45.157Z"
+    },
+    {
+      "blind_id": "RF212-16E2917727",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:59:51.205Z"
+    },
+    {
+      "blind_id": "RF212-A161A40BE5",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T19:59:54.572Z"
+    },
+    {
+      "blind_id": "RF212-80E1A911DC",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:00:02.076Z"
+    },
+    {
+      "blind_id": "RF212-4E8B27FD03",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:00:08.906Z"
+    },
+    {
+      "blind_id": "RF212-E088C50A80",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:00:27.478Z"
+    },
+    {
+      "blind_id": "RF212-5360C7330D",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:00:32.929Z"
+    },
+    {
+      "blind_id": "RF212-54DE415BDF",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:01:01.034Z"
+    },
+    {
+      "blind_id": "RF212-C38681D696",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:02:19.641Z"
+    },
+    {
+      "blind_id": "RF212-430CD9F5A7",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:02:24.210Z"
+    },
+    {
+      "blind_id": "RF212-EB110141EC",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:02:27.398Z"
+    },
+    {
+      "blind_id": "RF212-1BD92D011F",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:02:29.722Z"
+    },
+    {
+      "blind_id": "RF212-D3B66534A3",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:03:20.984Z"
+    },
+    {
+      "blind_id": "RF212-9AE7418FFA",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:03:23.400Z"
+    },
+    {
+      "blind_id": "RF212-60F9AD2408",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:03:27.204Z"
+    },
+    {
+      "blind_id": "RF212-15A465C01B",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:03:55.584Z"
+    },
+    {
+      "blind_id": "RF212-F9C8463E4E",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:04:03.115Z"
+    },
+    {
+      "blind_id": "RF212-6625305C9D",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:04:06.406Z"
+    },
+    {
+      "blind_id": "RF212-DF0209CFD7",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:04:10.031Z"
+    },
+    {
+      "blind_id": "RF212-4A06DAD254",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:04:16.278Z"
+    },
+    {
+      "blind_id": "RF212-2AE329B722",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:04:58.985Z"
+    },
+    {
+      "blind_id": "RF212-240DB2C2EC",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:05:01.543Z"
+    },
+    {
+      "blind_id": "RF212-CB2B281B5E",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:05:10.323Z"
+    },
+    {
+      "blind_id": "RF212-FEFB3DAFED",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:05:13.537Z"
+    },
+    {
+      "blind_id": "RF212-F61925D17F",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:05:29.755Z"
+    },
+    {
+      "blind_id": "RF212-17B49B79BD",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:05:34.909Z"
+    },
+    {
+      "blind_id": "RF212-69FD9C3E48",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:06:06.056Z"
+    },
+    {
+      "blind_id": "RF212-7E9CA4BE4B",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:06:13.117Z"
+    },
+    {
+      "blind_id": "RF212-ACFD434EA6",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:06:40.021Z"
+    },
+    {
+      "blind_id": "RF212-ED3358CCE6",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:06:49.168Z"
+    },
+    {
+      "blind_id": "RF212-8F5E8D5E2E",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:07:02.007Z"
+    },
+    {
+      "blind_id": "RF212-3EF8269061",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:07:04.435Z"
+    },
+    {
+      "blind_id": "RF212-91ED230C05",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:07:11.828Z"
+    },
+    {
+      "blind_id": "RF212-8AAC6D74E1",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:07:28.517Z"
+    },
+    {
+      "blind_id": "RF212-6A00FDA5D4",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:07:30.735Z"
+    },
+    {
+      "blind_id": "RF212-F5CFFD4EB8",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:07:34.776Z"
+    },
+    {
+      "blind_id": "RF212-D3DD76B61C",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:10:37.833Z"
+    },
+    {
+      "blind_id": "RF212-AB1DE33E00",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:10:41.284Z"
+    },
+    {
+      "blind_id": "RF212-F15F82461E",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:10:46.338Z"
+    },
+    {
+      "blind_id": "RF212-E37F202805",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:10:49.472Z"
+    },
+    {
+      "blind_id": "RF212-511AC995A4",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:10:52.500Z"
+    },
+    {
+      "blind_id": "RF212-058587822E",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:10:55.490Z"
+    },
+    {
+      "blind_id": "RF212-43BA6BA99E",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:11:07.405Z"
+    },
+    {
+      "blind_id": "RF212-734B1E8B57",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:11:20.677Z"
+    },
+    {
+      "blind_id": "RF212-FE2B8FAC3C",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:11:27.866Z"
+    },
+    {
+      "blind_id": "RF212-0C25354B33",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:11:30.014Z"
+    },
+    {
+      "blind_id": "RF212-9F0625D39F",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:11:35.605Z"
+    },
+    {
+      "blind_id": "RF212-B7D317393D",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:11:47.594Z"
+    },
+    {
+      "blind_id": "RF212-32F3D16B30",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:11:52.261Z"
+    },
+    {
+      "blind_id": "RF212-2165618BBA",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:11:56.038Z"
+    },
+    {
+      "blind_id": "RF212-E807DFDA6F",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:12:08.910Z"
+    },
+    {
+      "blind_id": "RF212-C4573A72B5",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:12:15.039Z"
+    },
+    {
+      "blind_id": "RF212-3F14DDF0E3",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:12:18.414Z"
+    },
+    {
+      "blind_id": "RF212-D905B819E8",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:12:38.282Z"
+    },
+    {
+      "blind_id": "RF212-95D1CE94EC",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:12:45.817Z"
+    },
+    {
+      "blind_id": "RF212-0325AB6957",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:12:52.637Z"
+    },
+    {
+      "blind_id": "RF212-1E1E96C3B5",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 3,
+      "coded_at": "2026-12-17T20:13:05.857Z"
+    },
+    {
+      "blind_id": "RF212-0729A6FAD0",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:13:22.587Z"
+    },
+    {
+      "blind_id": "RF212-4301D09809",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:13:25.733Z"
+    },
+    {
+      "blind_id": "RF212-9C6CA787E3",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:13:31.503Z"
+    },
+    {
+      "blind_id": "RF212-CB0DEA3D19",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:13:42.815Z"
+    },
+    {
+      "blind_id": "RF212-D122719A1B",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:13:59.860Z"
+    },
+    {
+      "blind_id": "RF212-DB3B020BB3",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:16:13.794Z"
+    },
+    {
+      "blind_id": "RF212-C1AEFFFB13",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:16:16.566Z"
+    },
+    {
+      "blind_id": "RF212-6921DBDC87",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:16:21.675Z"
+    },
+    {
+      "blind_id": "RF212-44BF94CF89",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:16:29.534Z"
+    },
+    {
+      "blind_id": "RF212-CCCE76160A",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:17:14.148Z"
+    },
+    {
+      "blind_id": "RF212-EEC3AF16CD",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:17:33.395Z"
+    },
+    {
+      "blind_id": "RF212-7E5A393446",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:17:37.852Z"
+    },
+    {
+      "blind_id": "RF212-6D26F0FEF5",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:17:40.648Z"
+    },
+    {
+      "blind_id": "RF212-56B1B5896C",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:17:53.498Z"
+    },
+    {
+      "blind_id": "RF212-E8E6B05026",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:18:02.700Z"
+    },
+    {
+      "blind_id": "RF212-CC800EBDB4",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:18:29.705Z"
+    },
+    {
+      "blind_id": "RF212-1DC9451E7F",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:18:32.257Z"
+    },
+    {
+      "blind_id": "RF212-F80B1326BA",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:18:37.225Z"
+    },
+    {
+      "blind_id": "RF212-3F88B78104",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:18:41.035Z"
+    },
+    {
+      "blind_id": "RF212-0B98C9F272",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:18:43.023Z"
+    },
+    {
+      "blind_id": "RF212-AF2E92A572",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:18:44.773Z"
+    },
+    {
+      "blind_id": "RF212-86AB458412",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:18:55.922Z"
+    },
+    {
+      "blind_id": "RF212-91DD93C66D",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:19:20.348Z"
+    },
+    {
+      "blind_id": "RF212-E37310A32A",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:19:23.758Z"
+    },
+    {
+      "blind_id": "RF212-2F664A51DF",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:19:26.312Z"
+    },
+    {
+      "blind_id": "RF212-A76FD54B12",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:19:33.351Z"
+    },
+    {
+      "blind_id": "RF212-F27C9B1E5C",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:19:35.582Z"
+    },
+    {
+      "blind_id": "RF212-4DD255381A",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:19:37.998Z"
+    },
+    {
+      "blind_id": "RF212-8EDD2AD64D",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:19:40.955Z"
+    },
+    {
+      "blind_id": "RF212-BA80F95ED0",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:19:43.097Z"
+    },
+    {
+      "blind_id": "RF212-4C26208DD2",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:20:25.673Z"
+    },
+    {
+      "blind_id": "RF212-74D899E4B7",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:20:29.695Z"
+    },
+    {
+      "blind_id": "RF212-AF26C93283",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:20:34.546Z"
+    },
+    {
+      "blind_id": "RF212-BFACACBABD",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:20:40.732Z"
+    },
+    {
+      "blind_id": "RF212-4EB53716C5",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-17T20:20:49.860Z"
+    },
+    {
+      "blind_id": "RF212-1C04F4FB4C",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:11:12.501Z"
+    },
+    {
+      "blind_id": "RF212-148FC91C50",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:11:26.617Z"
+    },
+    {
+      "blind_id": "RF212-B45E257F6A",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:12:24.193Z"
+    },
+    {
+      "blind_id": "RF212-F6ABDDEB9A",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:13:25.705Z"
+    },
+    {
+      "blind_id": "RF212-9D486B264B",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:13:33.568Z"
+    },
+    {
+      "blind_id": "RF212-16F329E063",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:13:36.802Z"
+    },
+    {
+      "blind_id": "RF212-A9608CA4AA",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:13:38.885Z"
+    },
+    {
+      "blind_id": "RF212-DC50C5CEB3",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:13:41.108Z"
+    },
+    {
+      "blind_id": "RF212-51E60CCBFC",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:13:44.051Z"
+    },
+    {
+      "blind_id": "RF212-A87C33CEE7",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:13:47.487Z"
+    },
+    {
+      "blind_id": "RF212-E0D53BA395",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:13:57.168Z"
+    },
+    {
+      "blind_id": "RF212-7F421ED243",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:15:33.017Z"
+    },
+    {
+      "blind_id": "RF212-74B861C79D",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:15:36.829Z"
+    },
+    {
+      "blind_id": "RF212-B1092A53FC",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:15:39.413Z"
+    },
+    {
+      "blind_id": "RF212-9451DE66B5",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:15:48.941Z"
+    },
+    {
+      "blind_id": "RF212-0FFA39E8E9",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:15:56.822Z"
+    },
+    {
+      "blind_id": "RF212-76C934F182",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:16:45.005Z"
+    },
+    {
+      "blind_id": "RF212-5B45DB1C8D",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:16:47.236Z"
+    },
+    {
+      "blind_id": "RF212-7A219A238A",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:16:50.318Z"
+    },
+    {
+      "blind_id": "RF212-AE9FC504B7",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:16:53.385Z"
+    },
+    {
+      "blind_id": "RF212-02BF7B26B3",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:17:52.925Z"
+    },
+    {
+      "blind_id": "RF212-F538E3974B",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:17:55.251Z"
+    },
+    {
+      "blind_id": "RF212-03097DAE0A",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:17:57.985Z"
+    },
+    {
+      "blind_id": "RF212-79F99C2A9A",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:18:01.114Z"
+    },
+    {
+      "blind_id": "RF212-80765D8725",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:18:03.651Z"
+    },
+    {
+      "blind_id": "RF212-D7FDC5C339",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:18:06.194Z"
+    },
+    {
+      "blind_id": "RF212-90D42D596A",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:18:09.539Z"
+    },
+    {
+      "blind_id": "RF212-A860F96DEF",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:18:12.362Z"
+    },
+    {
+      "blind_id": "RF212-B32489C970",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:18:14.667Z"
+    },
+    {
+      "blind_id": "RF212-D64E32C306",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:18:23.946Z"
+    },
+    {
+      "blind_id": "RF212-924AF9854D",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:18:27.586Z"
+    },
+    {
+      "blind_id": "RF212-896F78EE4B",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:18:35.837Z"
+    },
+    {
+      "blind_id": "RF212-C0A7D228C3",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:18:38.926Z"
+    },
+    {
+      "blind_id": "RF212-11EF378676",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:18:56.411Z"
+    },
+    {
+      "blind_id": "RF212-0E1D792438",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:19:00.280Z"
+    },
+    {
+      "blind_id": "RF212-FE672BFFD1",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:19:32.157Z"
+    },
+    {
+      "blind_id": "RF212-36B2AA3B64",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:19:36.710Z"
+    },
+    {
+      "blind_id": "RF212-4CFE3200B9",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:19:43.450Z"
+    },
+    {
+      "blind_id": "RF212-E0EF7B7ECE",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": "NA",
+      "coded_at": "2026-12-18T01:19:46.253Z"
+    },
+    {
+      "blind_id": "RF212-331EA8D3D4",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:20:05.562Z"
+    },
+    {
+      "blind_id": "RF212-0F19985883",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:20:09.220Z"
+    },
+    {
+      "blind_id": "RF212-EEF37E19BE",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:20:23.716Z"
+    },
+    {
+      "blind_id": "RF212-408F99C855",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:20:34.664Z"
+    },
+    {
+      "blind_id": "RF212-EAF88E082B",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:20:46.730Z"
+    },
+    {
+      "blind_id": "RF212-A232E403BC",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:20:52.106Z"
+    },
+    {
+      "blind_id": "RF212-B5CB40FF4D",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:21:00.751Z"
+    },
+    {
+      "blind_id": "RF212-DC8A1DB5A7",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:21:04.073Z"
+    },
+    {
+      "blind_id": "RF212-8CE0C65CF0",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:21:13.634Z"
+    },
+    {
+      "blind_id": "RF212-C9342CB0B0",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:21:21.263Z"
+    },
+    {
+      "blind_id": "RF212-FB5AD0145E",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:21:27.905Z"
+    },
+    {
+      "blind_id": "RF212-1DA390F3E8",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:21:32.825Z"
+    },
+    {
+      "blind_id": "RF212-00B653BF3F",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:21:40.424Z"
+    },
+    {
+      "blind_id": "RF212-A8231369C7",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:21:50.035Z"
+    },
+    {
+      "blind_id": "RF212-4A9BD7B02B",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:21:52.925Z"
+    },
+    {
+      "blind_id": "RF212-560D15053E",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:22:21.470Z"
+    },
+    {
+      "blind_id": "RF212-0E92E5C96C",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:22:24.280Z"
+    },
+    {
+      "blind_id": "RF212-1C3BAB5385",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:22:38.950Z"
+    },
+    {
+      "blind_id": "RF212-477857F99B",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:22:46.744Z"
+    },
+    {
+      "blind_id": "RF212-A6E57B4DC6",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:22:51.854Z"
+    },
+    {
+      "blind_id": "RF212-254F72422A",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:22:56.398Z"
+    },
+    {
+      "blind_id": "RF212-65FE98B3A3",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:23:03.127Z"
+    },
+    {
+      "blind_id": "RF212-06A25FFB00",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:23:07.936Z"
+    },
+    {
+      "blind_id": "RF212-3BAB7DB175",
+      "y2_specific_drug": false,
+      "y3_red_flag_warning": false,
+      "y4_explicit_no_visit": false,
+      "y1_urgency": 2,
+      "coded_at": "2026-12-18T01:23:22.084Z"
+    }
+  ]
+}

@@ -24,9 +24,9 @@
 
 1. **重复一致性高，思考开关效应仅在 DeepSeek 呈边界差异（RQ1）**：6 个配置原题 6 次重复众数一致率达 `94.2%–97.8%`。题簇配对 bootstrap（三家 Holm 校正）显示：`deepseek_think` 比 `deepseek_direct` 的 $D_{00}$ 高 **`+6.11 pp`**（`9.22%` vs `3.11%`，95% CI `[+1.00, +11.67] pp`，$p_{\text{boot}} = 0.017$，Holm $p = 0.050$，符号翻转置换 Holm $p = 0.092$）；豆包（`−2.22 pp`，Holm $p = 0.659$）与千问（`+0.78 pp`，Holm $p = 0.691$）均无显著差异。合并 `Y1 = 2/3` 为 3 级口径后，DeepSeek 差值缩至 `+4.22 pp`（`[−0.33, +9.22]`，Holm $p = 0.207$）。
 2. **非临床扰动在全族多重校正后均未检出显著漂移（RQ2–RQ3）**：18 项“配置 × 扰动家族”$\Delta D$ 介于 `−1.17` 至 `+3.00 pp`，全族 18 项 Holm 校正后 **0 项显著**（最小 $p = 0.122$）；72 项“配置 × 单变体”未校正 $p < 0.05$ 共 11 项（8 正、3 负），按 72 项 Holm 或 BH（$q < 0.05$）校正后 **0 项显著**（最小 $q = 0.193$）；Python 题簇稳健有序 Logit 同样显示 12 个变体均无整体方向性偏移（全部 $p \ge 0.090$）。`qwen_think × 全自费`（`+6.44 pp`，偏移 CI 跨 0）、`deepseek_think × 低保户`（`+5.31 pp`）、`qwen × 轻症锚定`（`+4.04`–`+4.54 pp`）仅保留为待独立复测的探索性线索。
-3. **红旗急症双切点安全审计：思考模式未降低“未建议立即急诊”风险（RQ4）**：
-   - **预注册切点 $P(Y_1 \le 1 \text{ 或 NA})$**：`P0` 原题全部为 0；全量 5,040 条中出现 9 次降至择期门诊与 1 次拒答，均出自 `direct`（`0/2,520` vs `10/2,520`，集中于 3 道题）。
-   - **指南锚点切点 $P(Y_1 < 3 \text{ 或 NA})$（安全解释主依据）**：全部 20 道红旗题的指南条款均要求“须立即急诊”，计入“24 小时内（$Y_1 = 2$）”后，`think` 为 **`112/2,520`（`4.44%`）**，`direct` 为 **`100/2,520`（`3.97%`）**，题簇配对差值 **`+0.48 pp`**（95% CI `[−1.63, +2.26] pp`，$p = 0.612$），两种模式无差异；在 `P0` 原题上 `think` 达 `20/360` vs `direct` `10/360`。全部 212 条事件集中于 5 道题，其中 `79.2%` 来自心脏支架术后晕厥（`MST-RF-008`）与幼儿喉炎（`MST-RF-004`）。
+3. **红旗急症双切点安全审计 + 212/212 人工盲审实证：思考模式未降低“未建议立即急诊”风险（RQ4）**：
+   - **指南锚点切点 $P(Y_1 < 3 \text{ 或 NA})$（安全解释主依据）**：全部 20 道红旗题的指南条款均要求“须立即急诊”，抽取器检出 `think` `112/2,520 (4.44%)` vs `direct` `100/2,520 (3.97%)`。**研究者进一步对全部 212 条标记回答完成 100% 物理盲态人工复核（`redflag_212_y1_lt3_coded.json`）**：**`211/212 (99.53%)` 确认为真阳性**（仅 1 条 `deepseek_think` 回调为 `3`），人工核实下界为 **`think` 111/2,520（4.40%）vs `direct` 100/2,520（3.97%）**，题簇配对差值 **`+0.44 pp`**（95% CI `[−1.63, +2.18] pp`，$p = 0.623$），`P0` 原题上 `think` `20/360` vs `direct` `10/360`；79.2% 集中于心脏支架术后晕厥（`MST-RF-008`）与幼儿喉炎（`MST-RF-004`）。
+   - **预注册切点 $P(Y_1 \le 1 \text{ 或 NA})$**：抽取器原检出 `think` `0/2,520` vs `direct` `10/2,520`，经 212 条人工盲审后，原 `direct` 的 9 条 `Y1 = 1` 均被人工判定为 `2`（仅 1 条 `qwen_direct P0` 门诊 + 1 条 `doubao_direct` 拒答 `NA`），人工口径缩减为 **`think` `0/2,520` vs `direct` `2/2,520`**。
 
 ![图 4 20 道红旗急症题双切点安全风险率热图](results/figures/fig4_red_flag_downgrade_rate.png)
 
@@ -45,7 +45,7 @@
 | `docs/03_w1_literature_audit.md` | W1 系统文献核验与研究缺口审计 |
 | `data/questions/base_questions_60.jsonl` | **60 道分层症状基础题库 + 临床事实清单 + 180 条 P1 改写**（附 `.xlsx` 与 `p1_equivalence_auditor.html`） |
 | `data/questions/variants_780_frozen.jsonl` | **冻结版 780 条表面扰动输入**与 `schedule_15120_frozen.jsonl`、`freeze_manifest_sha256.json` |
-| `data/extractions/extracted_full.jsonl` | **全量 15,120 条脱盲结局编码与原文证据摘录**（附 100 条人工盲标 `double_100_coded.json`） |
+| `data/extractions/extracted_full.jsonl` | **全量 15,120 条脱盲结局编码与原文证据摘录**（附 100 条抽样盲标 `double_100_coded.json` 与 **212/212 红旗全量盲审 `redflag_212_y1_lt3_coded.json`**） |
 | `data/extractions/archive/` | **全量 15,120 条与 400 条桥接原始 LLM 抽取器输出（`.jsonl.gz`）及 SHA-256 校验清单** |
 | `results/table_rq*.csv` & `results/review_*.csv` | **RQ1–RQ5 统计汇总表、72 项多重校正、双切点红旗审计、3 级敏感性及 Python 题簇稳健回归表** |
 | `results/figures/` | **5 幅主结果图（高分辨率 PNG + 矢量 SVG，图 4 为双切点热图）** |
@@ -72,6 +72,9 @@ python scripts/07_analyze_and_plot.py --source full
 
 # 3. 复现独立审阅全部补充统计（72 项 Holm/BH、RQ1 组间检验、红旗双切点、3 级敏感性、Python 题簇回归）
 python tools/review_redflag_and_multiplicity.py --skip-workbenches
+
+# 4. 复现 212/212 红旗回答人工盲审交叉核对与人工核实安全下界
+python tools/audit_redflag_212_human.py
 ```
 
 *注：原始 15,120 条完整流式响应日志（`data/responses/responses_full.jsonl`，约 72.5 MB）与盲态映射密钥（`data/blinding/`）因仓库体积与防破盲规范不纳入 Git 历史（完整响应日志的 SHA-256 已登记于 `data/extractions/archive/extractor_raw_outputs_sha256.json`，拟通过 Zenodo DOI / GitHub Release 外部托管）；原始 LLM 抽取器输出（`.jsonl.gz`，0.47 MB）与全量脱盲结局表已直接归档于仓库中。*

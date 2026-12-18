@@ -15,6 +15,7 @@ data/extractions/*
 !data/extractions/.gitkeep
 !data/extractions/extracted_full.jsonl
 !data/extractions/double_100_coded.json
+!data/extractions/redflag_212_y1_lt3_coded.json
 !data/extractions/archive/
 !data/extractions/archive/*
 results/mock_smoke_figures/

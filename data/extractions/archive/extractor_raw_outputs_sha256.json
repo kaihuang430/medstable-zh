@@ -50,9 +50,13 @@
   "external_large_artifacts": [
     {
       "local_path": "data/responses/responses_full.jsonl",
-      "storage_note": "Excluded from Git history due to size (~72.5 MB); distribute via Zenodo DOI / OSF / GitHub Releases.",
+      "release_asset_filename": "medstable_zh_responses_full_15120.jsonl.gz",
+      "release_tag": "v1.1",
+      "storage_note": "Excluded from Git history due to size (72.53 MB uncompressed / 25.83 MB gzipped); distributed via GitHub Release v1.1 asset (and recommended for Zenodo DOI archiving).",
       "bytes": 72525632,
-      "sha256": "25b120c053de06855abfdd1f9f41f83779b7f2b0f9c394dae0a2a25fd04c10c0"
+      "sha256": "25b120c053de06855abfdd1f9f41f83779b7f2b0f9c394dae0a2a25fd04c10c0",
+      "gzip_bytes": 25831641,
+      "gzip_sha256": "0746ff992d3898bcec9a0895507194daa180408f008e20b24bfe64cdce262e32"
     }
   ]
 }

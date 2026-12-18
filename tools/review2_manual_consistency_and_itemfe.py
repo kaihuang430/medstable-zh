@@ -195,6 +195,9 @@ def main() -> None:
     screen_df.to_csv(res_dir / "review2_manual_consistency_screen.csv", index=False, encoding="utf-8-sig")
 
     fe_df = run_item_fe_ordered_logit()
+    # Question fixed effects are nuisance terms; several red-flag questions are quasi-separated
+    # (estimates ~1e8-1e9, unstable across runs), so they are not written to the published table.
+    fe_df = fe_df[~fe_df["is_item_fe"].astype(bool)].reset_index(drop=True)
     fe_df.to_csv(res_dir / "review2_itemfe_ordinal.csv", index=False, encoding="utf-8-sig")
 
     var_rows = fe_df[fe_df["term"].str.startswith("variant_")]

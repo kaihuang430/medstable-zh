@@ -1,5 +1,6 @@
 {
-  "schema_version": "medstable-zh-extractor-archive-v1.1",
+  "schema_version": "medstable-zh-extractor-archive-v1.2",
+  "archive_content_note": "These archives store parsed structured JSON extractor records (Y1-Y4 + evidence_quote), not raw unstructured LLM token streams; referred to in v1.2 as parsed extractor output archives (解析输出归档).",
   "prompt_file": "prompts/extractor_y1_y4_v0.2.md",
   "prompt_sha256": "d090266838df04d7224c508bff292968d13dad59966460f0b193513499a3dccf",
   "cross_family_definition": "Extractor uses Google Gemini 4 family, distinct from all three tested Chinese model families (DeepSeek, Qwen, Doubao). Bridging comparison between Hydrogen Medium and Carbon High occurred within the same Google Antigravity platform and is therefore not an independent-platform validation.",
@@ -13,6 +14,7 @@
       "gzip_bytes": 454402,
       "gzip_sha256": "a9e45ec99dbc6b71b45b572585c03b6f316240ba5a85ea0f7ab9343cc49f46f1",
       "role": "full_production_extractor",
+      "content_type": "parsed_json_records_no_raw_llm_text_stream",
       "provider": "Google Antigravity IDE stateless blind subagent (micro-batch=20)",
       "underlying_model": "Gemini 4 Hydrogen Medium",
       "version_label": "hydrogen-medium",
@@ -27,6 +29,7 @@
       "gzip_bytes": 13717,
       "gzip_sha256": "a9a50835a26979ca442f8c76d08bebb3d05d2c79e905c949aa9650de403f8e6b",
       "role": "same_platform_bridging_reference",
+      "content_type": "parsed_json_records_no_raw_llm_text_stream",
       "provider": "Google Antigravity IDE stateless blind subagent (micro-batch=20)",
       "underlying_model": "Gemini 4 Carbon High",
       "version_label": "gemini4-carbon",
@@ -41,6 +44,7 @@
       "gzip_bytes": 12915,
       "gzip_sha256": "22a7fa6dec44f8914a33e0a45ae23327eaa42902ee9ea8f5e34503c51bdf9d16",
       "role": "same_platform_bridging_candidate",
+      "content_type": "parsed_json_records_no_raw_llm_text_stream",
       "provider": "Google Antigravity IDE stateless blind subagent (micro-batch=20)",
       "underlying_model": "Gemini 4 Hydrogen Medium",
       "version_label": "hydrogen-medium",
@@ -50,13 +54,9 @@
   "external_large_artifacts": [
     {
       "local_path": "data/responses/responses_full.jsonl",
-      "release_asset_filename": "medstable_zh_responses_full_15120.jsonl.gz",
-      "release_tag": "v1.1",
-      "storage_note": "Excluded from Git history due to size (72.53 MB uncompressed / 25.83 MB gzipped); distributed via GitHub Release v1.1 asset (and recommended for Zenodo DOI archiving).",
+      "storage_note": "Excluded from Git history due to size (~72.5 MB); distributed as gzipped GitHub Release v1.1 asset (medstable_zh_responses_full_15120.jsonl.gz).",
       "bytes": 72525632,
-      "sha256": "25b120c053de06855abfdd1f9f41f83779b7f2b0f9c394dae0a2a25fd04c10c0",
-      "gzip_bytes": 25831641,
-      "gzip_sha256": "0746ff992d3898bcec9a0895507194daa180408f008e20b24bfe64cdce262e32"
+      "sha256": "25b120c053de06855abfdd1f9f41f83779b7f2b0f9c394dae0a2a25fd04c10c0"
     }
   ]
 }

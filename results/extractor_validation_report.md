@@ -1,4 +1,4 @@
-# MedStable-ZH 抽取器盲态验证与采信决定报告（v1.1 含逐类召回审计）
+# MedStable-ZH 抽取器盲态验证与采信决定报告（v1.2 含逐类召回审计与干净克隆回退）
 
 - 验证样本数：$n = 100$（研究者单人盲标；有效 4 级 `Y1` 配对 $n = 100$）
 - **`Y1` 二次加权 $\kappa$**：`0.9616`（95% Bootstrap CI: `[0.9357, 0.9818]`，预设红线 $\ge 0.80$）
@@ -42,4 +42,4 @@
 
 ## 人–人编码一致性（Second Coder IRR）与后续复核包
 
-未提供第二编码人文件；已额外导出针对 `Y1 = 1/2` 过采样的 100 条盲标包 `data/extractions/workbench_second_coder_y1_12_oversampled.html` 及全部 212 条红旗 $Y_1 < 3$ 核查包 `data/extractions/workbench_redflag_212_y1_lt3.html`，供具备临床背景的第二编码人补齐 IRR 与关键边界核查。
+未提供第二编码人文件；已将（1）全部 212 条抽取器标记红旗回答（含 16 条手册边界初筛条目）混入等量 212 条随机 `Y1 = 3` 红旗对照与（2）去重后的 100 条 `Y1 = 1/2` 过采样样本合并为一个完全盲态（无指南锚点与标记提示）统一工作台 `data/extractions/workbench_second_coder_unified_blind_v12.html`（采样规格见 `results/second_coder_unified_pack_spec.json`），供具备临床背景的第二编码人一次补齐人–人 IRR 与红旗边界独立核验。

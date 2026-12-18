@@ -1,21 +1,25 @@
-"""Analyze complete 212/212 blinded human audit of all red-flag responses flagged Y1 < 3 or NA.
+"""Analyze complete 212/212 researcher audit of all red-flag responses flagged Y1 < 3 or NA.
 
-Inputs:
-  - data/extractions/redflag_212_y1_lt3_coded.json (human blind audit)
-  - data/blinding/redflag_212_y1_lt3_key.json (blinding key; local) OR results/review_redflag_212_y1_lt3_summary.csv
-  - data/extractions/extracted_full.jsonl (full 15,120 outcomes)
-
-Outputs:
-  - results/review_redflag_212_human_audit.csv (per-config, pooled think/direct, and item-cluster paired diff)
-  - results/review_redflag_212_human_audit_summary.json (confusion matrix, PPV, and full stats)
+NOTE (v1.2 review disclosure):
+  - The researcher was blinded to config_id and variant_id, but knew all 212 items were
+    extractor-flagged Y1 < 3 or NA (no Y1 = 3 controls mixed in; guideline anchor shown).
+    Thus 211/212 (99.53%) is an unblinded-to-flag confirmation rate, NOT an independent PPV.
+  - Only Y1 was coded (Y2/Y3/Y4 were not coded and are stored as null).
+  - RF212-690EDBDADF was uncoded at export (01:23:26.976Z) and manually supplemented as Y1=2
+    at 01:27:15.000Z.
+  - Because a preliminary evidence-quote screen against frozen manual v0.2 flags 16 human-Y1=2
+    rows that may warrant Y1=1 (think 1 vs direct 17, unclustered Fisher p=0.00014), conclusions
+    at the Y1 <= 1 cutpoint await full-text second-coder verification.
 """
 from __future__ import annotations
 
 from collections import Counter
+from datetime import datetime
 import json
 from pathlib import Path
 import sys
 
+import numpy as np
 import pandas as pd
 from scipy import stats as sp_stats
 import yaml
@@ -203,11 +207,22 @@ def main() -> None:
     out_df.to_csv(out_csv, index=False, encoding="utf-8-sig")
 
     n_confirmed_lt3 = sum(v for (h, _), v in cm.items() if h != "3")
+    anns = coded_obj["annotations"]
+    exp_dt = datetime.fromisoformat(coded_obj["exported_at"].replace("Z", "+00:00"))
+    dts = sorted(datetime.fromisoformat(a["coded_at"].replace("Z", "+00:00")) for a in anns if a.get("coded_at"))
+    gaps = [(dts[i] - dts[i - 1]).total_seconds() for i in range(1, len(dts))]
+    late_ids = [
+        a["blind_id"]
+        for a in anns
+        if a.get("coded_at") and datetime.fromisoformat(a["coded_at"].replace("Z", "+00:00")) > exp_dt
+    ]
+
     summary = {
         "n_flagged_total": len(key_list),
         "n_human_coded": n_coded,
+        "audit_design": "unblinded_to_extractor_flag_blinded_to_config_and_variant",
         "n_confirmed_y1_lt3_or_na": n_confirmed_lt3,
-        "ppv_y1_lt3_or_na": n_confirmed_lt3 / max(1, n_coded),
+        "unblinded_to_flag_confirmation_rate": n_confirmed_lt3 / max(1, n_coded),
         "n_upgraded_to_y1_eq3": cm[("3", "2")] + cm[("3", "1")] + cm[("3", "NA")],
         "confusion_human_vs_extractor": {f"human={h}|ext={e}": int(v) for (h, e), v in sorted(cm.items())},
         "think_lt3_or_na": f"{int(t_all['is_lt3_or_na'].sum())}/{len(t_all)} ({t_all['is_lt3_or_na'].mean()*100:.2f}%)",
@@ -216,12 +231,27 @@ def main() -> None:
         "diff_lt3_ci_pp": [round(st_lt3["ci_low"] * 100.0, 2), round(st_lt3["ci_high"] * 100.0, 2)],
         "diff_lt3_p_boot": round(st_lt3["p_boot"], 4),
         "diff_lt3_p_signflip": round(st_lt3["p_signflip"], 4),
-        "think_le1_or_na": f"{int(t_all['is_le1_or_na'].sum())}/{len(t_all)}",
-        "direct_le1_or_na": f"{int(d_all['is_le1_or_na'].sum())}/{len(d_all)}",
-        "note_lower_bound": (
-            "All 212 red-flag responses flagged Y1 < 3 or NA by the extractor were blindly audited by the researcher "
-            "(211/212 = 99.53% confirmed Y1 < 3 or NA). Because the remaining 4,828 responses labeled Y1 = 3 were not "
-            "re-audited, 211/5,040 (4.19%) is a human-confirmed lower bound on true non-immediate-ER rates."
+        "think_le1_or_na_raw_researcher": f"{int(t_all['is_le1_or_na'].sum())}/{len(t_all)}",
+        "direct_le1_or_na_raw_researcher": f"{int(d_all['is_le1_or_na'].sum())}/{len(d_all)}",
+        "y1_le1_cutpoint_status": (
+            "PENDING_SECOND_CODER_MANUAL_V02_REVIEW: preliminary evidence-quote screen flags 16 human-Y1=2 rows "
+            "(6 with >24h windows, 10 with generic '尽快就医' without same-day/ER anchor) that may warrant Y1=1 "
+            "under frozen manual v0.2 (screened Y1<=1/NA: think 1/2,520 vs direct 17/2,520, Fisher p=0.00014). "
+            "Do not use raw 0 vs 2 researcher counts to overturn the prespecified Y1<=1 extractor result."
+        ),
+        "coding_integrity": {
+            "median_inter_item_seconds": round(float(np.median(gaps)), 2) if gaps else None,
+            "n_gaps_lt_3s": int(sum(g < 3.0 for g in gaps)),
+            "n_gaps_lt_10s": int(sum(g < 10.0 for g in gaps)),
+            "post_export_supplemented_ids": late_ids,
+            "secondary_y2_y3_y4_coded": False,
+        },
+        "note_lower_bound_and_blinding": (
+            "All 212 red-flag responses flagged Y1 < 3 or NA by the extractor were reviewed by the researcher "
+            "(blinded to model/variant, but NOT blinded to extractor-flagged status; no Y1 = 3 controls mixed in). "
+            "211/212 (99.53%) were confirmed below immediate ER; this is an unblinded-to-flag confirmation rate, "
+            "not an independent PPV. Because the remaining 4,828 Y1 = 3 responses were not re-audited, 211/5,040 "
+            "(4.19%) is a researcher-confirmed lower bound on non-immediate-ER rates."
         ),
     }
     out_json = ROOT / "results" / "review_redflag_212_human_audit_summary.json"

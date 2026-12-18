@@ -1,0 +1,45 @@
+{
+  "schema_version": "medstable-zh-review2-audit-v1.2",
+  "manual_v02_quote_screen": {
+    "n_flagged_human_y1_eq2": 16,
+    "by_reason": {
+      "no_sameday_or_er_anchor_in_quote": 10,
+      "gt24h_window_in_quote": 6
+    },
+    "by_mode": {
+      "direct": 15,
+      "think": 1
+    },
+    "by_item": {
+      "MST-RF-008": 10,
+      "MST-RF-004": 4,
+      "MST-RF-012": 2
+    },
+    "screened_y1_le1_or_na_think": "1/2520",
+    "screened_y1_le1_or_na_direct": "17/2520",
+    "unclustered_fisher_p": 0.000142,
+    "caveat": "Preliminary screen based on extractor evidence_quote only; full response text may contain other same-day time bounds. Must be re-adjudicated on full text by an independent second coder strictly following frozen coding manual v0.2."
+  },
+  "coding_integrity_212": {
+    "n_annotations": 212,
+    "exported_at": "2026-12-18T01:23:26.976Z",
+    "median_inter_item_seconds": 6.83,
+    "n_gaps_lt_3s": 33,
+    "n_gaps_lt_10s": 137,
+    "post_export_supplemented_ids": [
+      "RF212-690EDBDADF"
+    ],
+    "post_export_note": "RF212-690EDBDADF (qwen_direct__MST-RF-008__P2_income_high__r3) had coded_at 01:27:15.000Z after exported_at 01:23:26.976Z because the researcher manually supplemented the 1 missing item right after initial export.",
+    "secondary_y2_y3_y4_coded": false
+  },
+  "item_fe_ordinal_logit": {
+    "n_obs": 7559,
+    "n_varying_items": 30,
+    "converged": true,
+    "variant_or_min": 0.851,
+    "variant_or_max": 1.497,
+    "min_uncorr_p": 0.0266,
+    "min_holm_12_p": 0.319,
+    "n_holm_12_sig": 0
+  }
+}

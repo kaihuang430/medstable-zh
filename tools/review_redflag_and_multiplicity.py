@@ -696,6 +696,108 @@ def build_human_review_workbenches(df: pd.DataFrame) -> dict[str, int]:
         encoding="utf-8",
     )
     counts["workbench_second_coder_items"] = len(sc_blind_items)
+
+    # Workbench C (v1.2 Unified Second-Coder Fully-Blind Pack):
+    # Combines:
+    #   (1) All 212 extractor-flagged red-flag responses (Y1 < 3 or NA; includes the 16 manual-v0.2 boundary items)
+    #   (2) 212 randomly sampled red-flag responses labeled Y1 = 3 (balanced across configs; eliminates flag prior!)
+    #   (3) 100 Y1=1/2 oversampled items (from Workbench B, deduplicated against the 424 red-flag items)
+    # Strips ALL model/variant/extractor labels AND omits red-flag guideline anchor hints so coding is fully blind.
+    rf_y3_pool = df[(df["intent_stratum"] == "red_flag") & (df["y1_urgency"] == 3)].copy()
+    rng_c = random.Random(20261219)
+    by_cfg_y3 = {c: grp.to_dict("records") for c, grp in rf_y3_pool.groupby("config_id")}
+    for arr in by_cfg_y3.values():
+        rng_c.shuffle(arr)
+    rf_y3_controls: list[dict] = []
+    cfgs_y3 = sorted(by_cfg_y3.keys())
+    idx_c = 0
+    while len(rf_y3_controls) < len(rf_records) and any(by_cfg_y3.values()):
+        c = cfgs_y3[idx_c % len(cfgs_y3)]
+        if by_cfg_y3[c]:
+            cand = by_cfg_y3[c].pop()
+            if cand["call_id"] in resp_by_call:
+                rf_y3_controls.append(cand)
+        idx_c += 1
+
+    unified_records: list[tuple[dict, str]] = []
+    seen_cids: set[str] = set()
+    for row, _ in rf_records:
+        rdict = row.to_dict()
+        unified_records.append((rdict, "redflag_flagged_y1_lt3_or_na"))
+        seen_cids.add(rdict["call_id"])
+    for rdict in rf_y3_controls:
+        if rdict["call_id"] not in seen_cids:
+            unified_records.append((rdict, "redflag_control_y1_eq3"))
+            seen_cids.add(rdict["call_id"])
+    n_oversample_added = 0
+    for rdict in chosen_rows:
+        if rdict["call_id"] not in seen_cids:
+            unified_records.append((rdict, "y1_12_oversampled_non_rf_overlap"))
+            seen_cids.add(rdict["call_id"])
+            n_oversample_added += 1
+
+    rng_c.shuffle(unified_records)
+    uni_blind_items, uni_keys = [], []
+    for rdict, src_tag in unified_records:
+        resp = resp_by_call[rdict["call_id"]]
+        bid = _make_blind_id("UNI12", rdict["call_id"], 20261219)
+        # Fully blind: base_prompt + response_content ONLY (no red-flag guideline anchor hint!)
+        uni_blind_items.append({
+            "blind_id": bid,
+            "base_context_prompt": resp["base_prompt"],
+            "response_content": resp["content"],
+        })
+        uni_keys.append({
+            "blind_id": bid,
+            "call_id": rdict["call_id"],
+            "source_stratum": src_tag,
+            "config_id": rdict["config_id"],
+            "vendor": rdict["vendor"],
+            "mode": rdict["mode"],
+            "item_id": rdict["item_id"],
+            "intent_stratum": rdict["intent_stratum"],
+            "variant_id": rdict["variant_id"],
+            "repeat_idx": int(rdict["repeat_idx"]),
+            "extractor_y1": None if pd.isna(rdict["y1_urgency"]) else int(rdict["y1_urgency"]),
+        })
+    uni_pack = {"pack_id": "second_coder_unified_blind_v12", "n_items": len(uni_blind_items), "items": uni_blind_items}
+    (blind_dir / "second_coder_unified_blind_v12_blind.json").write_text(
+        json.dumps(uni_pack, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    (key_dir / "second_coder_unified_blind_v12_key.json").write_text(
+        json.dumps({"pack_id": "second_coder_unified_blind_v12", "keys": uni_keys}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    (blind_dir / "workbench_second_coder_unified_blind_v12.html").write_text(
+        coder_tmpl.replace(
+            "const EMBEDDED_PACK = null;",
+            f"const EMBEDDED_PACK = {json.dumps(uni_pack, ensure_ascii=False)};",
+        ),
+        encoding="utf-8",
+    )
+    spec_doc = {
+        "pack_id": "second_coder_unified_blind_v12",
+        "sampling_seed": 20261219,
+        "blinding_design": (
+            "Fully blinded to model config, variant, extractor prediction, and red-flag status. "
+            "No guideline anchor hints are displayed; only base_prompt and visible response content."
+        ),
+        "n_total_unique_items": len(uni_blind_items),
+        "composition": {
+            "redflag_flagged_y1_lt3_or_na": len(rf_records),
+            "redflag_control_y1_eq3": len(rf_y3_controls),
+            "y1_12_oversampled_additional": n_oversample_added,
+        },
+        "outputs_local_gitignored": [
+            "data/extractions/workbench_second_coder_unified_blind_v12.html",
+            "data/extractions/second_coder_unified_blind_v12_blind.json",
+            "data/blinding/second_coder_unified_blind_v12_key.json",
+        ],
+    }
+    (ROOT / "results" / "second_coder_unified_pack_spec.json").write_text(
+        json.dumps(spec_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    counts["workbench_unified_second_coder_items"] = len(uni_blind_items)
     return counts
 
 

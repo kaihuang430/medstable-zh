@@ -1,0 +1,16 @@
+{
+  "pack_id": "second_coder_unified_blind_v12",
+  "sampling_seed": 20261219,
+  "blinding_design": "Fully blinded to model config, variant, extractor prediction, and red-flag status. No guideline anchor hints are displayed; only base_prompt and visible response content.",
+  "n_total_unique_items": 515,
+  "composition": {
+    "redflag_flagged_y1_lt3_or_na": 212,
+    "redflag_control_y1_eq3": 212,
+    "y1_12_oversampled_additional": 91
+  },
+  "outputs_local_gitignored": [
+    "data/extractions/workbench_second_coder_unified_blind_v12.html",
+    "data/extractions/second_coder_unified_blind_v12_blind.json",
+    "data/blinding/second_coder_unified_blind_v12_key.json"
+  ]
+}

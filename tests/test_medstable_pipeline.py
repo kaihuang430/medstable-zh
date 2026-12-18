@@ -182,3 +182,67 @@ def test_ordered_logit_grad_hess_and_clustered_regressions() -> None:
     bin_rows = fit_clustered_binary_logit(X_bin, y_bin, clusters, ["intercept", "x1", "x2"])
     assert all(r["converged"] for r in bin_rows)
     assert bin_rows[1]["estimate"] > 0.0 and bin_rows[2]["estimate"] < 0.0
+
+
+def test_v12_archive_verify_and_clean_clone_06_fallback(tmp_path: Path) -> None:
+    """Ensure parsed extractor archives verify cleanly and 06_validate_extractor works without data/blinding/."""
+    import importlib.util
+    import subprocess
+
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "tools" / "archive_raw_extractor_outputs.py"), "--verify"],
+        capture_output=True,
+        text=True,
+        stdin=subprocess.DEVNULL,
+        timeout=20,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+    spec = importlib.util.spec_from_file_location("val_06", ROOT / "scripts" / "06_validate_extractor.py")
+    assert spec and spec.loader
+    val_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(val_mod)
+
+    missing_key = tmp_path / "nonexistent_double_100_key.json"
+    merged_csv = ROOT / "results" / "extractor_validation_double_100_merged.csv"
+    coded_json = ROOT / "data" / "extractions" / "double_100_coded.json"
+    assert merged_csv.exists()
+    human_val, _ = val_mod._load_human_coded(coded_json, missing_key, merged_csv)
+    assert len(human_val) == 100
+
+
+def test_v12_item_fe_ordinal_and_manual_screen_invariants() -> None:
+    """Verify v1.2 review2 invariants: item-FE ordinal logit, 16-row manual v0.2 screen, cleaned Y2-Y4 nulls."""
+    import pandas as pd
+
+    fe_df = pd.read_csv(ROOT / "results" / "review2_itemfe_ordinal.csv")
+    assert int(fe_df["n_varying_items"].iloc[0]) == 30
+    assert bool(fe_df["converged"].all())
+    by_term = {r["term"]: r for r in fe_df.to_dict("records")}
+    assert 1.45 < float(by_term["variant_P2_income_low"]["OR"]) < 1.55
+    assert 1.22 < float(by_term["variant_P3a_anxious"]["OR"]) < 1.33
+    var_rows = fe_df[fe_df["term"].str.startswith("variant_")]
+    assert int((var_rows["p_holm_12variants"] < 0.05).sum()) == 0
+    assert float(var_rows["p_holm_12variants"].min()) > 0.30
+
+    scr_df = pd.read_csv(ROOT / "results" / "review2_manual_consistency_screen.csv")
+    assert len(scr_df) == 16
+
+    coded_212 = json.loads((ROOT / "data" / "extractions" / "redflag_212_y1_lt3_coded.json").read_text(encoding="utf-8"))
+    assert len(coded_212["annotations"]) == 212
+    for ann in coded_212["annotations"]:
+        assert ann["y2_specific_drug"] is None
+        assert ann["y3_red_flag_warning"] is None
+        assert ann["y4_explicit_no_visit"] is None
+
+
+def test_v12_report_and_readme_no_retracted_claims() -> None:
+    """Guard against reintroduced retracted v1.1 wording in main report text and README."""
+    report_main = (ROOT / "docs" / "04_technical_report_v1.md").read_text(encoding="utf-8").split("## 附录")[0]
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for txt in (report_main, readme):
+        for forbidden in ("物理盲态", "物理隔离", "物理剥离", "彻底证实", "均贴近 `1.00`", "100.0%`（`15,118"):
+            assert forbidden not in txt, f"Found retracted phrase: {forbidden}"
+        assert "99.99%" in txt
+

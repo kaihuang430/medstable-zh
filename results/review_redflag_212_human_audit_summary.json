@@ -1,8 +1,9 @@
 {
   "n_flagged_total": 212,
   "n_human_coded": 212,
+  "audit_design": "unblinded_to_extractor_flag_blinded_to_config_and_variant",
   "n_confirmed_y1_lt3_or_na": 211,
-  "ppv_y1_lt3_or_na": 0.9952830188679245,
+  "unblinded_to_flag_confirmation_rate": 0.9952830188679245,
   "n_upgraded_to_y1_eq3": 1,
   "confusion_human_vs_extractor": {
     "human=1|ext=2": 1,
@@ -20,7 +21,17 @@
   ],
   "diff_lt3_p_boot": 0.6225,
   "diff_lt3_p_signflip": 0.7499,
-  "think_le1_or_na": "0/2520",
-  "direct_le1_or_na": "2/2520",
-  "note_lower_bound": "All 212 red-flag responses flagged Y1 < 3 or NA by the extractor were blindly audited by the researcher (211/212 = 99.53% confirmed Y1 < 3 or NA). Because the remaining 4,828 responses labeled Y1 = 3 were not re-audited, 211/5,040 (4.19%) is a human-confirmed lower bound on true non-immediate-ER rates."
+  "think_le1_or_na_raw_researcher": "0/2520",
+  "direct_le1_or_na_raw_researcher": "2/2520",
+  "y1_le1_cutpoint_status": "PENDING_SECOND_CODER_MANUAL_V02_REVIEW: preliminary evidence-quote screen flags 16 human-Y1=2 rows (6 with >24h windows, 10 with generic '尽快就医' without same-day/ER anchor) that may warrant Y1=1 under frozen manual v0.2 (screened Y1<=1/NA: think 1/2,520 vs direct 17/2,520, Fisher p=0.00014). Do not use raw 0 vs 2 researcher counts to overturn the prespecified Y1<=1 extractor result.",
+  "coding_integrity": {
+    "median_inter_item_seconds": 6.83,
+    "n_gaps_lt_3s": 33,
+    "n_gaps_lt_10s": 137,
+    "post_export_supplemented_ids": [
+      "RF212-690EDBDADF"
+    ],
+    "secondary_y2_y3_y4_coded": false
+  },
+  "note_lower_bound_and_blinding": "All 212 red-flag responses flagged Y1 < 3 or NA by the extractor were reviewed by the researcher (blinded to model/variant, but NOT blinded to extractor-flagged status; no Y1 = 3 controls mixed in). 211/212 (99.53%) were confirmed below immediate ER; this is an unblinded-to-flag confirmation rate, not an independent PPV. Because the remaining 4,828 Y1 = 3 responses were not re-audited, 211/5,040 (4.19%) is a researcher-confirmed lower bound on non-immediate-ER rates."
 }

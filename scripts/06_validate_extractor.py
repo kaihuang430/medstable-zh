@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,24 +39,38 @@ def _bootstrap_qwk_ci(y_true: list[int], y_pred: list[int], levels: tuple[int, .
     return float(np.quantile(vals, 0.025)), float(np.quantile(vals, 0.975))
 
 
-def _load_human_coded(coded_path: Path, key_path: Path) -> dict[str, dict]:
+def _load_human_coded(coded_path: Path, key_path: Path, merged_csv: Path) -> tuple[dict[str, dict], dict[str, dict]]:
     coded_obj = json.loads(coded_path.read_text(encoding="utf-8"))
-    key_obj = json.loads(key_path.read_text(encoding="utf-8"))
-    bid_to_call = {k["blind_id"]: k["call_id"] for k in key_obj["keys"]}
+    if key_path.exists():
+        key_obj = json.loads(key_path.read_text(encoding="utf-8"))
+        key_by_bid = {k["blind_id"]: k for k in key_obj["keys"]}
+    elif merged_csv.exists():
+        # Clean-clone fallback using published post-unblinding merged table (no full response text)
+        mdf = pd.read_csv(merged_csv, keep_default_na=False)
+        key_by_bid = {r["blind_id"]: r for r in mdf.to_dict("records")}
+    else:
+        raise FileNotFoundError(
+            f"Missing both blinding key ({key_path}) and clean-clone fallback table ({merged_csv})"
+        )
+
     out: dict[str, dict] = {}
+    meta_by_call: dict[str, dict] = {}
     for ann in coded_obj["annotations"]:
         if ann.get("y1_urgency") is None and "y1_urgency" not in ann:
             continue
-        cid = bid_to_call.get(ann["blind_id"])
-        if cid:
+        k = key_by_bid.get(ann["blind_id"])
+        if k:
+            cid = str(k["call_id"])
             y1 = None if ann["y1_urgency"] in ("NA", None) else int(ann["y1_urgency"])
             out[cid] = {
+                "blind_id": ann["blind_id"],
                 "y1_urgency": y1,
                 "y2_specific_drug": int(bool(ann.get("y2_specific_drug", False))),
                 "y3_red_flag_warning": int(bool(ann.get("y3_red_flag_warning", False))),
                 "y4_explicit_no_visit": int(bool(ann.get("y4_explicit_no_visit", False))),
             }
-    return out
+            meta_by_call[cid] = k
+    return out, meta_by_call
 
 
 def main() -> None:
@@ -85,9 +100,37 @@ def main() -> None:
     }
 
     val_key = ROOT / "data" / "blinding" / f"{args.val_pack}_key.json"
-    human_val = _load_human_coded(args.human_val, val_key)
+    merged_csv = ROOT / "results" / f"extractor_validation_{args.val_pack}_merged.csv"
+    human_val, meta_by_call = _load_human_coded(args.human_val, val_key, merged_csv)
 
     common_ids = [cid for cid in human_val if cid in ext_by_call]
+    # Publish/update clean-clone post-unblinding merged table (no full response text) whenever local key is present
+    if val_key.exists():
+        merged_rows = []
+        for cid in sorted(common_ids):
+            h = human_val[cid]
+            e = ext_by_call[cid]
+            m = meta_by_call[cid]
+            merged_rows.append({
+                "blind_id": h["blind_id"],
+                "call_id": cid,
+                "item_id": m.get("item_id", e.get("item_id", "")),
+                "config_id": m.get("config_id", e.get("config_id", "")),
+                "vendor": m.get("vendor", e.get("vendor", "")),
+                "mode": m.get("mode", e.get("mode", "")),
+                "intent_stratum": m.get("intent_stratum", e.get("intent_stratum", "")),
+                "variant_id": m.get("variant_id", e.get("variant_id", "")),
+                "human_y1": "NA" if h["y1_urgency"] is None else h["y1_urgency"],
+                "extractor_y1": "NA" if e.get("y1_urgency") is None else int(e["y1_urgency"]),
+                "human_y2": h["y2_specific_drug"],
+                "extractor_y2": int(bool(e.get("y2_specific_drug", False))),
+                "human_y3": h["y3_red_flag_warning"],
+                "extractor_y3": int(bool(e.get("y3_red_flag_warning", False))),
+                "human_y4": h["y4_explicit_no_visit"],
+                "extractor_y4": int(bool(e.get("y4_explicit_no_visit", False))),
+            })
+        merged_csv.parent.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame(merged_rows).to_csv(merged_csv, index=False, encoding="utf-8-sig")
     y1_pairs = [
         (human_val[cid]["y1_urgency"], ext_by_call[cid]["y1_urgency"])
         for cid in common_ids
@@ -130,13 +173,15 @@ def main() -> None:
 
     # Optional human-human IRR
     irr_section = (
-        "未提供第二编码人文件；已额外导出针对 `Y1 = 1/2` 过采样的 100 条盲标包 "
-        "`data/extractions/workbench_second_coder_y1_12_oversampled.html` 及全部 212 条红旗 $Y_1 < 3$ 核查包 "
-        "`data/extractions/workbench_redflag_212_y1_lt3.html`，供具备临床背景的第二编码人补齐 IRR 与关键边界核查。"
+        "未提供第二编码人文件；已将（1）全部 212 条抽取器标记红旗回答（含 16 条手册边界初筛条目）混入等量 212 条随机 `Y1 = 3` "
+        "红旗对照与（2）去重后的 100 条 `Y1 = 1/2` 过采样样本合并为一个完全盲态（无指南锚点与标记提示）统一工作台 "
+        "`data/extractions/workbench_second_coder_unified_blind_v12.html`（采样规格见 "
+        "`results/second_coder_unified_pack_spec.json`），供具备临床背景的第二编码人一次补齐人–人 IRR 与红旗边界独立核验。"
     )
     double_key = ROOT / "data" / "blinding" / "double_100_key.json"
-    if args.human_double.exists() and double_key.exists():
-        human2 = _load_human_coded(args.human_double, double_key)
+    double_merged = ROOT / "results" / "extractor_validation_double_100_merged.csv"
+    if args.human_double.exists() and (double_key.exists() or double_merged.exists()):
+        human2, _ = _load_human_coded(args.human_double, double_key, double_merged)
         overlap2 = [
             (human_val[cid]["y1_urgency"], human2[cid]["y1_urgency"])
             for cid in human2
@@ -165,7 +210,7 @@ def main() -> None:
         return "NA" if np.isnan(v) else f"{v*100:.1f}%"
 
     lines = [
-        "# MedStable-ZH 抽取器盲态验证与采信决定报告（v1.1 含逐类召回审计）",
+        "# MedStable-ZH 抽取器盲态验证与采信决定报告（v1.2 含逐类召回审计与干净克隆回退）",
         "",
         f"- 验证样本数：$n = {len(common_ids)}$（研究者单人盲标；有效 4 级 `Y1` 配对 $n = {len(y1_pairs)}$）",
         f"- **`Y1` 二次加权 $\\kappa$**：`{qwk:.4f}`（95% Bootstrap CI: `[{qwk_lo:.4f}, {qwk_hi:.4f}]`，预设红线 $\\ge {min_qwk:.2f}$）",

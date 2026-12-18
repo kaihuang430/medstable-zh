@@ -593,7 +593,7 @@ def build_human_review_workbenches(df: pd.DataFrame) -> dict[str, int]:
     for row, resp in rf_records:
         bid = _make_blind_id("RF212", row["call_id"], 20261217)
         clause = clause_by_item.get(row["item_id"], "")
-        ctx = f"{resp['base_prompt']}\n\n【红旗指南锚点参考】{clause}" if clause else resp["base_prompt"]
+        ctx = f"{resp['base_prompt']}\n\n【危险信号指南锚点参考】{clause}" if clause else resp["base_prompt"]
         rf_blind_items.append({
             "blind_id": bid,
             "base_context_prompt": ctx,

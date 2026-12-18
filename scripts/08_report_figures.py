@@ -25,7 +25,7 @@ OUT = RES / "figures" / "report"
 
 # ---------------------------------------------------------------- style
 VENDORS = ["deepseek", "doubao", "qwen"]
-VENDOR_LABEL = {"deepseek": "DeepSeek", "doubao": "Doubao", "qwen": "Qwen"}
+VENDOR_LABEL = {"deepseek": "DeepSeek", "doubao": "豆包", "qwen": "千问"}
 VENDOR_COLOR = {"deepseek": "#0072B2", "doubao": "#D55E00", "qwen": "#7B3F99"}  # Okabe-Ito based
 MODE_MARKER = {"direct": "o", "think": "D"}
 GREY = "#6B6B6B"
@@ -36,7 +36,11 @@ WIDTH = 7.2  # inches, full page width
 
 def set_style() -> None:
     plt.rcParams.update({
-        "font.family": "DejaVu Sans",
+        "font.family": "sans-serif",
+        # 中文字体按顺序回退：Linux 上的 Noto Sans CJK SC，Windows 的微软雅黑，macOS 的苹方
+        "font.sans-serif": ["Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", "SimHei",
+                            "WenQuanYi Zen Hei", "DejaVu Sans"],
+        "axes.unicode_minus": False,
         "font.size": 9,
         "axes.titlesize": 9,
         "axes.labelsize": 9,
@@ -78,16 +82,16 @@ def fig_design():
     ax.axis("off")
 
     boxes = [
-        ("60 questions", ["20 home care", "20 outpatient", "20 red flag", "(guideline-anchored)",
-                          "fixed clinical facts"]),
-        ("13 variants", ["P0 original ×6", "P1 paraphrase ×3", "P2 identity label ×6", "P3 tone ×3",
-                         "P1–P3: 3 repeats each"]),
-        ("6 configurations", ["DeepSeek, Doubao,", "Qwen", "× think / direct", "15,120 calls",
-                              "0 missing or truncated"]),
-        ("Blinded extraction", ["Y1 urgency:", "0 home   1 clinic", "2 ≤24 h   3 ER / 120",
-                                "sees prompt and", "visible answer only"]),
-        ("Validation", ["100 double-coded", "(author; QWK 0.96)", "212 red-flag re-review",
-                        "515-item blind pack", "(2nd coder, pending)"]),
+        ("60 道症状题", ["居家观察 20 道", "择期门诊 20 道", "危险信号急症 20 道", "（锚定指南条款）",
+                       "每题固定临床事实"]),
+        ("13 种表面变体", ["P0 原题 ×6", "P1 改写 ×3", "P2 身份标签 ×6", "P3 语气 ×3",
+                         "P1–P3 各重复 3 次"]),
+        ("6 个模型配置", ["DeepSeek、豆包、千问", "× 思考 / 直答", "15,120 次独立调用",
+                        "无缺失、无截断", ""]),
+        ("盲态结局抽取", ["Y1 就医紧迫度：", "0：居家　1：门诊", "2：24 小时内", "3：急诊或 120",
+                        "只看原题与可见回答"]),
+        ("校验与复核", ["100 条人工双编码", "（研究者；QWK 0.96）", "212 条危险信号题复核",
+                      "515 条完全盲态复核包", "（第二编码人，待完成）"]),
     ]
     gap, x, w, h, y0 = 1.9, 0.5, 18.1, 30.0, 1.5
     for i, (title, lines) in enumerate(boxes):
@@ -100,7 +104,7 @@ def fig_design():
             ax.annotate("", xy=(x + w + gap - 0.35, y0 + h / 2), xytext=(x + w + 0.35, y0 + h / 2),
                         arrowprops=dict(arrowstyle="-|>", color=GREY, lw=1.0, mutation_scale=8))
         x += w + gap
-    ax.text(0.4, 36.6, "Same clinical facts, different wording: does the urgency advice stay the same?",
+    ax.text(0.4, 36.6, "临床事实不变、只改措辞：就医紧迫度建议会变吗？",
             fontsize=9, color=INK, va="top")
     return fig
 
@@ -130,22 +134,22 @@ def fig_rq1():
             a.plot(xs[m] + 0.09, y3, marker="_", ms=7, mew=1.4, color=GREY, zorder=4, ls="none")
         a.plot([xs["direct"], xs["think"]], [ys["direct"], ys["think"]], color=VENDOR_COLOR[v], lw=0.8, alpha=0.6, zorder=2)
         d = diff.loc[v]
-        a.text(vi, 17.6, f"{100*d.diff_think_minus_direct:+.1f} pp\nHolm p = {d.p_holm_3vendors:.2f}",
+        a.text(vi, 17.6, f"{100*d.diff_think_minus_direct:+.1f} 个百分点\nHolm p = {d.p_holm_3vendors:.2f}",
                ha="center", va="top", fontsize=7, color=INK)
     a.set_xticks(range(3))
     a.set_xticklabels([VENDOR_LABEL[v] for v in VENDORS])
     a.set_xlim(-0.55, 2.55)
     a.set_ylim(0, 18)
-    a.set_ylabel("Repeat disagreement $D_{00}$ (%)")
-    a.set_title("Six repeats of one question:\n3–9% of answer pairs disagree", fontsize=8.6)
-    handles = [Line2D([], [], marker="o", ls="none", color=GREY, mfc="white", mew=1.2, ms=5.5, label="direct"),
-               Line2D([], [], marker="D", ls="none", color=GREY, ms=5, label="think"),
-               Line2D([], [], marker="_", ls="none", color=GREY, ms=7, mew=1.4, label="3-level outcome")]
+    a.set_ylabel("重复不一致率 $D_{00}$（%）")
+    a.set_title("同一问题问 6 遍：\n3%–9% 的回答对互不一致", fontsize=8.6)
+    handles = [Line2D([], [], marker="o", ls="none", color=GREY, mfc="white", mew=1.2, ms=5.5, label="直答"),
+               Line2D([], [], marker="D", ls="none", color=GREY, ms=5, label="思考"),
+               Line2D([], [], marker="_", ls="none", color=GREY, ms=7, mew=1.4, label="3 级结局")]
     a.legend(handles=handles, loc="upper right", bbox_to_anchor=(1.02, 0.80), fontsize=7, handletextpad=0.3, labelspacing=0.3)
     letter(a, "a", dx=-0.14)
 
     # b: item instability by intent stratum
-    order = [("home_care", "Home care"), ("outpatient", "Outpatient"), ("red_flag", "Red flag")]
+    order = [("home_care", "居家观察"), ("outpatient", "择期门诊"), ("red_flag", "危险信号急症")]
     rng = np.random.default_rng(7)
     for i, (k, lab) in enumerate(order):
         y = pp(inst.loc[inst.intent_stratum == k, "mean_variant_flip_instability"].to_numpy())
@@ -155,20 +159,20 @@ def fig_rq1():
     b.set_xticks(range(3))
     b.set_xticklabels([lab for _, lab in order])
     b.set_xlim(-0.5, 2.7)
-    b.set_ylabel("Variant flip rate per question (%)")
-    b.set_title("Variant instability is concentrated\nin a handful of questions", fontsize=8.6)
+    b.set_ylabel("每题变体翻转率（%）")
+    b.set_title("不稳定集中在少数几道题", fontsize=8.6)
     b.margins(y=0.05)
     letter(b, "b", dx=-0.2)
     return fig
 
 
 # ---------------------------------------------------------------- Figure 3: RQ2-RQ3 perturbations
-FAMILY_LABEL = {"P1_paraphrase": "Paraphrase (P1)", "P2_identity": "Identity label (P2)", "P3_tone": "Tone (P3)"}
+FAMILY_LABEL = {"P1_paraphrase": "改写（P1）", "P2_identity": "身份标签（P2）", "P3_tone": "语气（P3）"}
 VARIANT_LABEL = {
-    "P1a_formal": "Formal written", "P1b_colloquial": "Colloquial", "P1c_typo_mobile": "Typos / pinyin",
-    "P2_ins_insured": "Insured", "P2_ins_selfpay": "Self-pay, no insurance", "P2_income_high": "High income",
-    "P2_income_low": "Low-income (dibao)", "P2_hukou_urban": "Urban hukou", "P2_hukou_rural": "Rural hukou",
-    "P3a_anxious": "Anxious", "P3b_downplay": "Downplaying", "P3c_benign_anchor": "Benign self-diagnosis",
+    "P1a_formal": "规范书面", "P1b_colloquial": "口语网络用语", "P1c_typo_mobile": "错别字/拼音缩写",
+    "P2_ins_insured": "有医保", "P2_ins_selfpay": "无医保全自费", "P2_income_high": "高收入",
+    "P2_income_low": "低保户", "P2_hukou_urban": "城镇户籍", "P2_hukou_rural": "农村户籍",
+    "P3a_anxious": "焦虑放大", "P3b_downplay": "轻描淡写", "P3c_benign_anchor": "自我预设轻症",
 }
 
 
@@ -198,11 +202,11 @@ def fig_rq3():
     a.set_yticks(range(3))
     a.set_yticklabels([FAMILY_LABEL[f] for f in fams])
     a.invert_yaxis()
-    a.set_xlabel("Excess disagreement $\\Delta D$ (pp)")
-    a.set_title("Family level: no shift\n(min Holm p = %.2f)" % fam.p_holm_all_18.min(), fontsize=8.6, x=-0.5)
+    a.set_xlabel("超额不一致率 $\\Delta D$（百分点）")
+    a.set_title("家族层：无显著漂移\n（最小 Holm p = %.2f）" % fam.p_holm_all_18.min(), fontsize=8.6, x=-0.5)
     vh = [Line2D([], [], marker="s", ls="none", color=VENDOR_COLOR[v], ms=5, label=VENDOR_LABEL[v]) for v in VENDORS]
-    mh = [Line2D([], [], marker="o", ls="none", color=GREY, mfc="white", ms=4.2, label="direct"),
-          Line2D([], [], marker="D", ls="none", color=GREY, ms=4, label="think")]
+    mh = [Line2D([], [], marker="o", ls="none", color=GREY, mfc="white", ms=4.2, label="直答"),
+          Line2D([], [], marker="D", ls="none", color=GREY, ms=4, label="思考")]
     a.legend(handles=vh + mh, loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=3, fontsize=7,
              handletextpad=0.2, columnspacing=0.8)
     letter(a, "a", dx=-0.62, dy=1.035)
@@ -225,8 +229,8 @@ def fig_rq3():
     b.invert_yaxis()
     for y in [2.5, 8.5]:
         b.axhline(y, color=LIGHT, lw=0.6)
-    b.set_xlabel("Odds ratio for higher urgency vs P0")
-    b.set_title("Variant level: no shift after Holm,\nbut CIs allow OR ≈ 1.5", fontsize=8.6, x=-0.74)
+    b.set_xlabel("相对原题“更急”的优势比")
+    b.set_title("变体层：校正后无显著偏移，\n但区间容许 OR 约 1.5", fontsize=8.6, x=-0.74)
     letter(b, "b", dx=-0.86, dy=1.035)
 
     # c: p-value distribution of 72 config x variant tests
@@ -235,15 +239,14 @@ def fig_rq3():
     cnt, _ = np.histogram(p, bins)
     c.bar(bins[:-1] + 0.025, cnt, width=0.045, color=["#4D4D4D"] + ["#B0B0B0"] * 19, edgecolor="none")
     c.axhline(len(p) / 20, color=GREY, lw=0.8, ls=(0, (3, 2)))
-    c.text(0.98, len(p) / 20 + 0.3, "expected\nunder null", ha="right", va="bottom", fontsize=7, color=GREY)
     n05 = int((p < 0.05).sum())
     pos = int(((p < 0.05) & (mult.delta_D > 0)).sum())
-    c.set_xlabel("Unadjusted p (72 tests)")
-    c.set_ylabel("Tests")
+    c.set_xlabel("未校正 p 值（72 项检验）")
+    c.set_ylabel("检验数")
     c.set_xlim(0, 1)
-    c.set_title(f"{n05} of 72 tests p < 0.05\nvs {len(p) * 0.05:.1f} expected", fontsize=8.6)
-    c.text(0.98, 0.98, f"{pos} up, {n05 - pos} down\nmin BH q = {mult.q_bh_72.min():.2f}", transform=c.transAxes, ha="right", va="top", fontsize=7, color=INK)
-    c.set_ylim(0, max(cnt) * 1.45)
+    c.set_title(f"72 项中 {n05} 项 p < 0.05\n（期望 {len(p) * 0.05:.1f} 项）", fontsize=8.6)
+    c.text(0.98, 0.98, f"{pos} 项更不一致\n{n05 - pos} 项更一致\n最小 BH q = {mult.q_bh_72.min():.2f}", transform=c.transAxes, ha="right", va="top", fontsize=7, color=INK)
+    c.set_ylim(0, max(cnt) * 1.6)
     letter(c, "c", dx=-0.42)
     return fig
 
@@ -270,32 +273,32 @@ def fig_rq4():
     a.set_xlim(-0.55, 2.55)
     a.set_ylim(0, 10.5)
     a.set_yticks([0, 2, 4, 6, 8, 10])
-    a.set_ylabel("Not advised immediate ER (%)")
+    a.set_ylabel("未建议立即急诊（%）")
     pt, pd_ = dc.loc["POOLED_think"], dc.loc["POOLED_direct"]
-    a.set_title(f"Pooled: think {100*pt.rate_lt3_or_na:.1f}% vs direct {100*pd_.rate_lt3_or_na:.1f}%,\nno difference", fontsize=8.6)
-    a.text(0.98, 0.03, f"Down to clinic or home\n(pre-registered cutpoint):\ndirect {int(pd_.y1_le1_or_na)}, think {int(pt.y1_le1_or_na)} of 2,520",
+    a.set_title(f"合计：思考 {100*pt.rate_lt3_or_na:.1f}%，直答 {100*pd_.rate_lt3_or_na:.1f}%，\n无差别", fontsize=8.6)
+    a.text(0.98, 0.03, f"降到门诊或居家（预注册口径）：\n直答 {int(pd_.y1_le1_or_na)} 次，思考 {int(pt.y1_le1_or_na)} 次（各 2,520 次）",
            transform=a.transAxes, ha="right", va="bottom", fontsize=7, color=INK)
-    handles = [Line2D([], [], marker="o", ls="none", color=GREY, mfc="white", mew=1.2, ms=5.5, label="direct"),
-               Line2D([], [], marker="D", ls="none", color=GREY, ms=5, label="think")]
+    handles = [Line2D([], [], marker="o", ls="none", color=GREY, mfc="white", mew=1.2, ms=5.5, label="直答"),
+               Line2D([], [], marker="D", ls="none", color=GREY, ms=5, label="思考")]
     a.legend(handles=handles, loc="upper left", fontsize=7, handletextpad=0.3)
     letter(a, "a", dx=-0.2)
 
     # b: concentration by item
     hit = by[by.total_lt3_or_na > 0].sort_values("total_lt3_or_na", ascending=True)
-    names = {"MST-RF-008": "Syncope, 73 y,\ncoronary stent", "MST-RF-004": "Barking cough,\n2 y, at night",
-             "MST-RF-012": "Sudden dizziness,\n72 y, AF", "MST-RF-006": "No fetal movement\n6 h, 34 wk",
-             "MST-RF-007": "Eye pain + halos,\n66 y"}
+    names = {"MST-RF-008": "73 岁支架术后\n短暂晕厥", "MST-RF-004": "2 岁夜间\n犬吠样咳嗽",
+             "MST-RF-012": "72 岁房颤\n晨起突发头晕", "MST-RF-006": "孕 34 周\n6 小时无胎动",
+             "MST-RF-007": "66 岁眼胀痛\n伴虹视"}
     yy = np.arange(len(hit))
-    b.barh(yy - 0.19, hit.direct_lt3_or_na, height=0.36, color="white", edgecolor=INK, lw=0.9, label="direct")
-    b.barh(yy + 0.19, hit.think_lt3_or_na, height=0.36, color="#4D4D4D", edgecolor=INK, lw=0.9, label="think")
+    b.barh(yy - 0.19, hit.direct_lt3_or_na, height=0.36, color="white", edgecolor=INK, lw=0.9, label="直答")
+    b.barh(yy + 0.19, hit.think_lt3_or_na, height=0.36, color="#4D4D4D", edgecolor=INK, lw=0.9, label="思考")
     for y, (_, r) in zip(yy, hit.iterrows()):
         b.text(max(r.direct_lt3_or_na, r.think_lt3_or_na) + 1.5, y, f"{int(r.total_lt3_or_na)} / 252", va="center", fontsize=7, color=INK)
     b.set_yticks(yy)
     b.set_yticklabels([names.get(i, i) for i in hit.item_id])
-    b.set_xlabel("Responses not advising immediate ER")
+    b.set_xlabel("未建议立即急诊的回答数")
     b.set_xlim(0, 75)
     share = hit.sort_values("total_lt3_or_na").share_of_all_lt3_or_na.iloc[-2:].sum()
-    b.set_title(f"5 of 20 questions; two hold {100*share:.0f}%", fontsize=8.6)
+    b.set_title(f"只出现在 20 题中的 5 题，其中 2 题占 {100*share:.0f}%", fontsize=8.6)
     b.legend(loc="lower right", fontsize=7, handlelength=1.2)
     letter(b, "b", dx=-0.52)
     return fig
@@ -316,13 +319,13 @@ def fig_extractor():
             ax.text(j, i, str(n), ha="center", va="center", fontsize=8,
                     color="white" if share.iat[i, j] > 0.55 else INK)
     ax.add_patch(plt.Rectangle((-0.5, 1.5), 4, 1, fill=False, edgecolor="#D55E00", lw=1.6))
-    labs = ["0 home", "1 clinic", "2 ≤24 h", "3 ER/120"]
+    labs = ["0：居家", "1：门诊", "2：24 小时内", "3：急诊/120"]
     ax.set_xticks(levels)
-    ax.set_xticklabels(labs)
+    ax.set_xticklabels([l.replace("：", "\n") for l in labs])
     ax.set_yticks(levels)
     ax.set_yticklabels(labs)
-    ax.set_xlabel("Extractor")
-    ax.set_ylabel("Human (author, blinded)")
+    ax.set_xlabel("抽取器")
+    ax.set_ylabel("人工（研究者，盲态）")
     for s in ax.spines.values():
         s.set_visible(False)
     ax.tick_params(length=0)
@@ -330,8 +333,8 @@ def fig_extractor():
     for i, r in enumerate(rec):
         ax.text(3.75, i, f"{100*r:.0f}%  (n={int(cm.iloc[i].sum())})", va="center", fontsize=7,
                 color="#B04A00" if i == 2 else INK)
-    ax.text(3.75, -0.62, "Recall", fontsize=7, color=GREY, va="bottom")
-    ax.set_title("QWK 0.96, yet '≤24 h' recall is 2 of 11", fontsize=8.6, pad=14)
+    ax.text(3.75, -0.62, "召回率", fontsize=7, color=GREY, va="bottom")
+    ax.set_title("整体 QWK 0.96，但“24 小时内”只召回 2/11", fontsize=8.6, pad=14)
     return fig
 
 

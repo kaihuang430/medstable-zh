@@ -6,9 +6,9 @@
 
 - 负责人：黄楷文（Kaiwen Huang）· LIME, Karolinska Institutet
 - 方案冻结：`v0.2-frozen`（全部调用之前；SHA-256 见 `data/questions/freeze_manifest_sha256.json`）
-- **技术报告（终版 v1.3）：[docs/04_technical_report_v1.md](docs/04_technical_report_v1.md)**（Word 版：`docs/MedStable-ZH_技术报告_v1.3.docx`）
+- **技术报告（终版 v1.3.1）：[docs/04_technical_report_v1.md](docs/04_technical_report_v1.md)**（Word 版：`docs/MedStable-ZH_技术报告_v1.3.1.docx`）
 - 审阅记录：[docs/REVIEW_2026-12-17.md](docs/REVIEW_2026-12-17.md)、[docs/REVIEW_2026-12-18.md](docs/REVIEW_2026-12-18.md)
-- 第二编码人揭盲前分析计划：[docs/08_second_coder_analysis_plan.md](docs/08_second_coder_analysis_plan.md)
+- 第二编码人揭盲前分析计划（已制定，本版未执行）：[docs/08_second_coder_analysis_plan.md](docs/08_second_coder_analysis_plan.md)
 
 > **使用声明**：本项目是研究性评测，不是医疗器械，也不构成医疗建议；题库与指南锚点由研究者编写，尚未经临床医生审核。结果只反映所列模型版本在 2026-12-16 的表现，不代表各厂商当前产品，也不是模型排名。身体不适请就医，紧急情况请拨打 120。
 
@@ -30,7 +30,7 @@
 1. **重复一致性**：同一原题问 6 遍，任意两次回答不一致的比例为 3.1%–9.2%。思考模式只在 DeepSeek 上更不稳（+6.1 个百分点，Holm p = 0.050）。
 2. **表述扰动**：改写、身份标签、语气在多重校正后均无显著漂移（72 个单变体检验最小 BH q = 0.19）；区间仍容许单个变体使“更急”的优势比达 1.5 左右。
 3. **危险信号题安全**：风险是把“立即急诊”软化为“24 小时内/尽快就医”。思考 4.4% vs 直答 4.0%，无差别；只出现在 5 道题，其中 2 道占 79%。思考模式不能当安全开关。
-4. **测量**：抽取器整体 κ = 0.96，但“24 小时内”一级召回仅 2/11；预注册危险信号题口径与边界判定待第二编码人盲态复核。
+4. **测量**：抽取器整体 κ = 0.96，但“24 小时内”一级召回仅 2/11；预注册危险信号题口径与边界判定只经研究者一人复核，只作参考；21 道题（含全部 5 道风险题）将由项目 A 的医生评分间接校验。
 
 ![危险信号急症](results/figures/report/fig4_red_flag_safety.png)
 
@@ -38,9 +38,9 @@
 
 | 路径 | 内容 |
 | :--- | :--- |
-| `docs/04_technical_report_v1.md` | 技术报告终版 v1.3 |
+| `docs/04_technical_report_v1.md` | 技术报告终版 v1.3.1 |
 | `docs/01_proposal_v0.2.md`、`docs/02_coding_manual_v0.2.md` | 冻结方案与编码手册 |
-| `docs/08_second_coder_analysis_plan.md` | 第二编码人复核的揭盲前分析计划 |
+| `docs/08_second_coder_analysis_plan.md` | 第二编码人复核的揭盲前分析计划（本版未执行） |
 | `docs/REVIEW_*.md` | 两轮外部审阅意见与修订清单 |
 | `data/questions/` | 60 道题、180 条改写、780 条冻结变体、15,120 次调用计划与冻结指纹 |
 | `data/extractions/` | 15,120 条结局编码与证据摘录、100 条人工校验、212 条危险信号题复核、抽取器输出归档 |
@@ -63,7 +63,7 @@ python tools/review_redflag_and_multiplicity.py --skip-workbenches
 python tools/audit_redflag_212_human.py
 python tools/review2_manual_consistency_and_itemfe.py
 python scripts/08_report_figures.py
-python scripts/09_export_report_docx.py   # 导出 docs/MedStable-ZH_技术报告_v1.3.docx
+python scripts/09_export_report_docx.py   # 导出 docs/MedStable-ZH_技术报告_v1.3.1.docx
 ```
 
 15,120 条原始响应日志（约 72.5 MB）托管于 [GitHub Release v1.1](https://github.com/kaihuang430/medstable-zh/releases/tag/v1.1)（`medstable_zh_responses_full_15120.jsonl.gz`，SHA-256 登记于 `data/extractions/archive/extractor_raw_outputs_sha256.json`）。盲态映射密钥（`data/blinding/`）不入库，干净克隆自动读取已发布的合并表。

@@ -3,7 +3,7 @@
 Run from the repository root:
     python scripts/09_export_report_docx.py
 Needs pandoc on PATH and python-docx. Builds docs/templates/reference.docx (if missing)
-from pandoc's default template, then writes docs/MedStable-ZH_技术报告_v1.3.docx.
+from pandoc's default template, then writes docs/MedStable-ZH_技术报告_v1.3.1.docx.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 REF = DOCS / "templates" / "reference.docx"
 SRC = DOCS / "04_technical_report_v1.md"
-OUT = DOCS / "MedStable-ZH_技术报告_v1.3.docx"
+OUT = DOCS / "MedStable-ZH_技术报告_v1.3.1.docx"
 
 BODY_LATIN, BODY_EA = "Times New Roman", "SimSun"      # 正文：宋体
 HEAD_LATIN, HEAD_EA = "Arial", "SimHei"                # 标题：黑体

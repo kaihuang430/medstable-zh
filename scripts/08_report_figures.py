@@ -201,7 +201,7 @@ def fig_design():
     _box(ax, vx, y, R - vx, h, face="white", edge=GREY, ls=(0, (3, 2)))
     ax.text(vx + 1.5, y + h - 1.8, "人工校验（图 5）", fontsize=9, fontweight="bold", color=INK, va="top")
     for j, line in enumerate(["100 条研究者双编码：QWK 0.96", "212 条危险信号题回答复核",
-                              "515 条盲态复核包：第二编码人"]):
+                              "21 道题接项目 A 医生评分"]):
         ax.text(vx + 1.5, y + h - 7.4 - j * 3.6, line, fontsize=7, color=INK, va="top")
     _down(ax, MID, r4[0] - 0.5, r5[0] + r5[1] + 0.5)
 

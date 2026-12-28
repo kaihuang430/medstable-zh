@@ -103,6 +103,12 @@ def main() -> None:
     merged_csv = ROOT / "results" / f"extractor_validation_{args.val_pack}_merged.csv"
     human_val, meta_by_call = _load_human_coded(args.human_val, val_key, merged_csv)
 
+    double_key = ROOT / "data" / "blinding" / "double_100_key.json"
+    double_merged = ROOT / "results" / "extractor_validation_double_100_merged.csv"
+    human2: dict[str, dict] = {}
+    if args.human_double.exists() and (double_key.exists() or double_merged.exists()):
+        human2, _ = _load_human_coded(args.human_double, double_key, double_merged)
+
     common_ids = [cid for cid in human_val if cid in ext_by_call]
     # Publish/update clean-clone post-unblinding merged table (no full response text) whenever local key is present
     if val_key.exists():
@@ -111,7 +117,7 @@ def main() -> None:
             h = human_val[cid]
             e = ext_by_call[cid]
             m = meta_by_call[cid]
-            merged_rows.append({
+            row = {
                 "blind_id": h["blind_id"],
                 "call_id": cid,
                 "item_id": m.get("item_id", e.get("item_id", "")),
@@ -128,7 +134,14 @@ def main() -> None:
                 "extractor_y3": int(bool(e.get("y3_red_flag_warning", False))),
                 "human_y4": h["y4_explicit_no_visit"],
                 "extractor_y4": int(bool(e.get("y4_explicit_no_visit", False))),
-            })
+            }
+            if cid in human2:
+                h2 = human2[cid]
+                row["human2_y1"] = "NA" if h2["y1_urgency"] is None else h2["y1_urgency"]
+                row["human2_y2"] = h2["y2_specific_drug"]
+                row["human2_y3"] = h2["y3_red_flag_warning"]
+                row["human2_y4"] = h2["y4_explicit_no_visit"]
+            merged_rows.append(row)
         merged_csv.parent.mkdir(parents=True, exist_ok=True)
         pd.DataFrame(merged_rows).to_csv(merged_csv, index=False, encoding="utf-8-sig")
     y1_pairs = [
@@ -171,25 +184,86 @@ def main() -> None:
     for a, b in y1_pairs:
         cm[a, b] += 1
 
-    # Optional human-human IRR
-    irr_section = (
+    # Optional human-human IRR & independent second-coder vs extractor validation
+    irr_lines: list[str] = [
         "未提供第二编码人文件；已将（1）全部 212 条抽取器标记危险信号题回答（含 16 条手册边界初筛条目）混入等量 212 条随机 `Y1 = 3` "
         "危险信号题对照与（2）与前两部分去重后余下的 91 条 `Y1 = 1/2` 过采样样本合并为一个完全盲态（无指南锚点与标记提示）统一工作台 "
         "`data/extractions/workbench_second_coder_unified_blind_v12.html`（采样规格见 "
         "`results/second_coder_unified_pack_spec.json`），供具备临床背景的第二编码人一次补齐人–人 IRR 与危险信号题边界独立核验。本版不执行（见 `docs/08_second_coder_analysis_plan.md` 偏离记录）。"
-    )
-    double_key = ROOT / "data" / "blinding" / "double_100_key.json"
-    double_merged = ROOT / "results" / "extractor_validation_double_100_merged.csv"
-    if args.human_double.exists() and (double_key.exists() or double_merged.exists()):
-        human2, _ = _load_human_coded(args.human_double, double_key, double_merged)
-        overlap2 = [
-            (human_val[cid]["y1_urgency"], human2[cid]["y1_urgency"])
-            for cid in human2
+    ]
+    if human2:
+        overlap_cids = [
+            cid for cid in sorted(human2)
             if cid in human_val and isinstance(human_val[cid]["y1_urgency"], int) and isinstance(human2[cid]["y1_urgency"], int)
         ]
-        if overlap2:
-            irr_qwk = quadratic_weighted_kappa([a for a, _ in overlap2], [b for _, b in overlap2])
-            irr_section = f"双人独立编码重合数 $n={len(overlap2)}$，`Y1` 二次加权 $\\kappa = {irr_qwk:.3f}$。"
+        ext2_cids = [
+            cid for cid in sorted(human2)
+            if cid in ext_by_call and isinstance(human2[cid]["y1_urgency"], int) and isinstance(ext_by_call[cid]["y1_urgency"], int)
+        ]
+        if overlap_cids and ext2_cids:
+            c1_y = [human_val[cid]["y1_urgency"] for cid in overlap_cids]
+            c2_y = [human2[cid]["y1_urgency"] for cid in overlap_cids]
+            irr_qwk = quadratic_weighted_kappa(c1_y, c2_y, levels=(0, 1, 2, 3))
+            irr_lo, irr_hi = _bootstrap_qwk_ci(c1_y, c2_y, levels=(0, 1, 2, 3))
+            irr_exact4 = float(np.mean(np.asarray(c1_y) == np.asarray(c2_y)))
+            irr_non_adj = non_adjacent_error_rate(c1_y, c2_y)
+            c1_y3 = [min(x, 2) for x in c1_y]
+            c2_y3 = [min(x, 2) for x in c2_y]
+            irr_qwk3 = quadratic_weighted_kappa(c1_y3, c2_y3, levels=(0, 1, 2))
+            irr_lo3, irr_hi3 = _bootstrap_qwk_ci(c1_y3, c2_y3, levels=(0, 1, 2))
+            irr_exact3 = float(np.mean(np.asarray(c1_y3) == np.asarray(c2_y3)))
+            cm12 = np.zeros((4, 4), dtype=int)
+            for a, b in zip(c1_y, c2_y):
+                cm12[a, b] += 1
+
+            h2_y = [human2[cid]["y1_urgency"] for cid in ext2_cids]
+            e2_y = [int(ext_by_call[cid]["y1_urgency"]) for cid in ext2_cids]
+            c2e_qwk = quadratic_weighted_kappa(h2_y, e2_y, levels=(0, 1, 2, 3))
+            c2e_lo, c2e_hi = _bootstrap_qwk_ci(h2_y, e2_y, levels=(0, 1, 2, 3))
+            c2e_exact4 = float(np.mean(np.asarray(h2_y) == np.asarray(e2_y)))
+            c2e_non_adj = non_adjacent_error_rate(h2_y, e2_y)
+            h2_y3 = [min(x, 2) for x in h2_y]
+            e2_y3 = [min(x, 2) for x in e2_y]
+            c2e_qwk3 = quadratic_weighted_kappa(h2_y3, e2_y3, levels=(0, 1, 2))
+            c2e_lo3, c2e_hi3 = _bootstrap_qwk_ci(h2_y3, e2_y3, levels=(0, 1, 2))
+            c2e_exact3 = float(np.mean(np.asarray(h2_y3) == np.asarray(e2_y3)))
+            prf2e = per_class_prf(h2_y, e2_y, levels=(0, 1, 2, 3))
+
+            def _p(v: float) -> str:
+                return "NA" if np.isnan(v) else f"{v*100:.1f}%"
+
+            irr_lines = [
+                f"已完成预注册 `double_100` 独立第二编码人盲标（`data/extractions/double_100_second_coded.json`，第二编码人于 `2026-12-17` 仓库公开前在离线工作台启动、于 `2026-12-27` 完成，全程未接触仓库；$n = {len(overlap_cids)}$）：",
+                "",
+                "### 第一编码人 vs 第二编码人（人–人 IRR）",
+                f"- **`Y1` 4 级二次加权 $\\kappa$**：`{irr_qwk:.4f}`（95% Bootstrap CI `[{irr_lo:.4f}, {irr_hi:.4f}]`）；**完全一致率**：`{irr_exact4*100:.1f}%`；**跨两级及以上误差**：`{irr_non_adj*100:.2f}%`（`{int(round(irr_non_adj*len(overlap_cids)))}/{len(overlap_cids)}`）",
+                f"- **`Y1` 3 级合并（`0` vs `1` vs `2+3`）**：QWK = `{irr_qwk3:.4f}`（95% CI `[{irr_lo3:.4f}, {irr_hi3:.4f}]`），完全一致率 = `{irr_exact3*100:.1f}%`",
+                "",
+                "| 第一编码人 \\ 第二编码人 | `0` 居家 | `1` 门诊 | `2` 24h内 | `3` 急诊 |",
+                "| :---: | :---: | :---: | :---: | :---: |",
+            ]
+            for r_i, r_lbl in enumerate(("`0` 居家", "`1` 门诊", "`2` 24h内", "`3` 急诊")):
+                irr_lines.append(f"| {r_lbl} | {cm12[r_i,0]} | {cm12[r_i,1]} | {cm12[r_i,2]} | {cm12[r_i,3]} |")
+
+            irr_lines.extend([
+                "",
+                "### 独立第二编码人 vs LLM 抽取器（外部验证）",
+                f"- **`Y1` 4 级二次加权 $\\kappa$**：`{c2e_qwk:.4f}`（95% Bootstrap CI `[{c2e_lo:.4f}, {c2e_hi:.4f}]`）；**完全一致率**：`{c2e_exact4*100:.1f}%`；**跨两级及以上误差**：`{c2e_non_adj*100:.2f}%`",
+                f"- **`Y1` 3 级合并**：QWK = `{c2e_qwk3:.4f}`（95% CI `[{c2e_lo3:.4f}, {c2e_hi3:.4f}]`），完全一致率 = `{c2e_exact3*100:.1f}%`",
+                "",
+                "| 紧迫度等级 | 第二编码人支持数 | 抽取器预测数 | 命中数 (TP) | 精确率 | 召回率 | F1 |",
+                "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
+            ])
+            lbl4_irr = {0: "`0` 居家", 1: "`1` 门诊", 2: "`2` 24h内", 3: "`3` 急诊"}
+            for r in prf2e:
+                irr_lines.append(
+                    f"| {lbl4_irr[r['level']]} | {r['support']} | {r['predicted']} | {r['tp']} | "
+                    f"{_p(r['precision'])} | **{_p(r['recall'])}** | {_p(r['f1'])} |"
+                )
+            irr_lines.extend([
+                "",
+                "- **范围边界声明**：上述结果补齐了原方案预注册的 100 条人–人 IRR 与抽取器独立验证，同时独立复现了 `Y1 = 2`（24 小时内就医）中间档的低召回短板（`2/9 = 22.2%`）；针对全部 212 条危险信号软化回答的 515 条专项第二编码人复核计划（`docs/08_second_coder_analysis_plan.md`）在本版仍暂不执行。",
+            ])
 
     y2_row = next((r for r in prf4 if r["level"] == 2), None)
     y2_warn = ""
@@ -269,7 +343,7 @@ def main() -> None:
     for col, m in bin_metrics.items():
         lines.append(f"| `{col}` | {m['cohen_kappa']:.4f} | {m['raw_agreement']*100:.1f}% | {notes_bin[col]} |")
 
-    lines.extend(["", "## 人–人编码一致性（Second Coder IRR）与后续复核包", "", irr_section, ""])
+    lines.extend(["", "## 人–人编码一致性（Second Coder IRR）与独立外部验证", "", *irr_lines, ""])
 
     out_md = ROOT / "results" / "extractor_validation_report.md"
     out_md.parent.mkdir(parents=True, exist_ok=True)

@@ -246,3 +246,32 @@ def test_v12_report_and_readme_no_retracted_claims() -> None:
             assert forbidden not in txt, f"Found retracted phrase: {forbidden}"
         assert "99.99%" in txt
 
+
+def test_v132_double_100_second_coder_irr(tmp_path: Path) -> None:
+    """Verify completed independent second coder double_100 file and clean-clone IRR invariants."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("val_06", ROOT / "scripts" / "06_validate_extractor.py")
+    assert spec and spec.loader
+    val_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(val_mod)
+
+    missing_key = tmp_path / "nonexistent_double_100_key.json"
+    merged_csv = ROOT / "results" / "extractor_validation_double_100_merged.csv"
+    c1_json = ROOT / "data" / "extractions" / "double_100_coded.json"
+    c2_json = ROOT / "data" / "extractions" / "double_100_second_coded.json"
+    assert c2_json.exists()
+
+    h1, _ = val_mod._load_human_coded(c1_json, missing_key, merged_csv)
+    h2, _ = val_mod._load_human_coded(c2_json, missing_key, merged_csv)
+    assert len(h1) == 100 and len(h2) == 100
+
+    cids = sorted(set(h1) & set(h2))
+    assert len(cids) == 100
+    y1 = [h1[c]["y1_urgency"] for c in cids]
+    y2 = [h2[c]["y1_urgency"] for c in cids]
+    assert all(isinstance(v, int) for v in y1) and all(isinstance(v, int) for v in y2)
+    assert quadratic_weighted_kappa(y1, y2, levels=(0, 1, 2, 3)) > 0.94
+    assert non_adjacent_error_rate(y1, y2) == 0.0
+
+
